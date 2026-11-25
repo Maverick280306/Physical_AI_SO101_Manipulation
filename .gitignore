@@ -11,3 +11,6 @@ __pycache__/
 # Generated simulator logs and local rollback copies.
 MUJOCO_LOG.TXT
 .local-backups/
+
+# My token
+my_token.txt
