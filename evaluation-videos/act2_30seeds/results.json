@@ -1,0 +1,276 @@
+{
+  "ensemble_coeff": 0.01,
+  "max_steps": 600,
+  "results": [
+    {
+      "seed": 1060,
+      "trained": true,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "trained_seed1060.mp4",
+      "seconds": 394.9
+    },
+    {
+      "seed": 2009,
+      "trained": true,
+      "steps": 423,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2009.mp4",
+      "seconds": 255.0
+    },
+    {
+      "seed": 2024,
+      "trained": true,
+      "steps": 414,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2024.mp4",
+      "seconds": 246.7
+    },
+    {
+      "seed": 1066,
+      "trained": true,
+      "steps": 436,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1066.mp4",
+      "seconds": 258.6
+    },
+    {
+      "seed": 2003,
+      "trained": true,
+      "steps": 446,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2003.mp4",
+      "seconds": 270.3
+    },
+    {
+      "seed": 1052,
+      "trained": true,
+      "steps": 415,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1052.mp4",
+      "seconds": 255.9
+    },
+    {
+      "seed": 1050,
+      "trained": true,
+      "steps": 457,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1050.mp4",
+      "seconds": 277.4
+    },
+    {
+      "seed": 1015,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1015.mp4",
+      "seconds": 363.4
+    },
+    {
+      "seed": 1020,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1020.mp4",
+      "seconds": 359.6
+    },
+    {
+      "seed": 2015,
+      "trained": true,
+      "steps": 411,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2015.mp4",
+      "seconds": 247.8
+    },
+    {
+      "seed": 2021,
+      "trained": true,
+      "steps": 491,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2021.mp4",
+      "seconds": 297.3
+    },
+    {
+      "seed": 1000,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1000.mp4",
+      "seconds": 362.1
+    },
+    {
+      "seed": 1058,
+      "trained": true,
+      "steps": 469,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1058.mp4",
+      "seconds": 283.5
+    },
+    {
+      "seed": 2006,
+      "trained": true,
+      "steps": 506,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2006.mp4",
+      "seconds": 305.3
+    },
+    {
+      "seed": 1062,
+      "trained": true,
+      "steps": 529,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1062.mp4",
+      "seconds": 320.9
+    },
+    {
+      "seed": 2000,
+      "trained": true,
+      "steps": 406,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2000.mp4",
+      "seconds": 244.2
+    },
+    {
+      "seed": 2027,
+      "trained": true,
+      "steps": 432,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2027.mp4",
+      "seconds": 257.9
+    },
+    {
+      "seed": 1054,
+      "trained": true,
+      "steps": 438,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1054.mp4",
+      "seconds": 258.4
+    },
+    {
+      "seed": 1068,
+      "trained": true,
+      "steps": 436,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1068.mp4",
+      "seconds": 259.0
+    },
+    {
+      "seed": 1045,
+      "trained": false,
+      "steps": 401,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed1045.mp4",
+      "seconds": 239.3
+    },
+    {
+      "seed": 2012,
+      "trained": true,
+      "steps": 407,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2012.mp4",
+      "seconds": 240.9
+    },
+    {
+      "seed": 2018,
+      "trained": true,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "trained_seed2018.mp4",
+      "seconds": 352.2
+    },
+    {
+      "seed": 1035,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1035.mp4",
+      "seconds": 354.1
+    },
+    {
+      "seed": 1064,
+      "trained": true,
+      "steps": 443,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1064.mp4",
+      "seconds": 261.3
+    },
+    {
+      "seed": 1030,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1030.mp4",
+      "seconds": 358.0
+    },
+    {
+      "seed": 1040,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1040.mp4",
+      "seconds": 359.0
+    },
+    {
+      "seed": 1005,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1005.mp4",
+      "seconds": 361.2
+    },
+    {
+      "seed": 1010,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1010.mp4",
+      "seconds": 360.2
+    },
+    {
+      "seed": 1056,
+      "trained": true,
+      "steps": 462,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1056.mp4",
+      "seconds": 277.8
+    },
+    {
+      "seed": 1025,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed1025.mp4",
+      "seconds": 363.4
+    }
+  ]
+}

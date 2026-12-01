@@ -1,0 +1,51 @@
+{
+  "ensemble_coeff": 0.01,
+  "max_steps": 900,
+  "results": [
+    {
+      "seed": 1069,
+      "trained": true,
+      "steps": 430,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1069.mp4",
+      "seconds": 378.6
+    },
+    {
+      "seed": 63696,
+      "trained": false,
+      "steps": 900,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed63696.mp4",
+      "seconds": 2678.0
+    },
+    {
+      "seed": 51113,
+      "trained": false,
+      "steps": 900,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed51113.mp4",
+      "seconds": 804.5
+    },
+    {
+      "seed": 26978,
+      "trained": false,
+      "steps": 900,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed26978.mp4",
+      "seconds": 583.8
+    },
+    {
+      "seed": 30782,
+      "trained": false,
+      "steps": 900,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed30782.mp4",
+      "seconds": 536.7
+    }
+  ]
+}

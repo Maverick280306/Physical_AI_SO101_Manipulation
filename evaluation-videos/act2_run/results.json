@@ -1,0 +1,24 @@
+{
+  "ensemble_coeff": 0.01,
+  "max_steps": 900,
+  "results": [
+    {
+      "seed": 1069,
+      "trained": true,
+      "steps": 443,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed1069.mp4",
+      "seconds": 406.7
+    },
+    {
+      "seed": 63696,
+      "trained": false,
+      "steps": 900,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed63696.mp4",
+      "seconds": 792.4
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "ensemble_coeff": 0.01,
+  "max_steps": 600,
+  "results": [
+    {
+      "seed": 5068,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5068.mp4",
+      "seconds": 368.9
+    },
+    {
+      "seed": 5106,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5106.mp4",
+      "seconds": 361.3
+    },
+    {
+      "seed": 5058,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5058.mp4",
+      "seconds": 357.7
+    },
+    {
+      "seed": 5088,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5088.mp4",
+      "seconds": 363.3
+    },
+    {
+      "seed": 5056,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5056.mp4",
+      "seconds": 363.6
+    },
+    {
+      "seed": 5082,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5082.mp4",
+      "seconds": 371.7
+    },
+    {
+      "seed": 5114,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5114.mp4",
+      "seconds": 366.6
+    },
+    {
+      "seed": 5086,
+      "trained": false,
+      "steps": 442,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed5086.mp4",
+      "seconds": 266.2
+    },
+    {
+      "seed": 5054,
+      "trained": false,
+      "steps": 448,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed5054.mp4",
+      "seconds": 266.7
+    },
+    {
+      "seed": 5084,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5084.mp4",
+      "seconds": 353.1
+    },
+    {
+      "seed": 5110,
+      "trained": false,
+      "steps": 420,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed5110.mp4",
+      "seconds": 252.7
+    },
+    {
+      "seed": 5066,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5066.mp4",
+      "seconds": 356.9
+    },
+    {
+      "seed": 5112,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5112.mp4",
+      "seconds": 373.4
+    },
+    {
+      "seed": 5062,
+      "trained": false,
+      "steps": 463,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed5062.mp4",
+      "seconds": 410.7
+    },
+    {
+      "seed": 2006,
+      "trained": true,
+      "steps": 496,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2006.mp4",
+      "seconds": 444.1
+    },
+    {
+      "seed": 5118,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5118.mp4",
+      "seconds": 538.5
+    },
+    {
+      "seed": 2012,
+      "trained": true,
+      "steps": 397,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2012.mp4",
+      "seconds": 356.1
+    },
+    {
+      "seed": 5108,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5108.mp4",
+      "seconds": 538.9
+    },
+    {
+      "seed": 5102,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5102.mp4",
+      "seconds": 423.1
+    },
+    {
+      "seed": 5098,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5098.mp4",
+      "seconds": 357.6
+    },
+    {
+      "seed": 5076,
+      "trained": false,
+      "steps": 440,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed5076.mp4",
+      "seconds": 263.6
+    },
+    {
+      "seed": 5064,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5064.mp4",
+      "seconds": 356.6
+    },
+    {
+      "seed": 5096,
+      "trained": false,
+      "steps": 423,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed5096.mp4",
+      "seconds": 255.4
+    },
+    {
+      "seed": 5116,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5116.mp4",
+      "seconds": 358.1
+    },
+    {
+      "seed": 5074,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5074.mp4",
+      "seconds": 357.6
+    },
+    {
+      "seed": 5078,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5078.mp4",
+      "seconds": 358.6
+    },
+    {
+      "seed": 2009,
+      "trained": true,
+      "steps": 415,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2009.mp4",
+      "seconds": 251.3
+    },
+    {
+      "seed": 5100,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5100.mp4",
+      "seconds": 357.6
+    },
+    {
+      "seed": 2000,
+      "trained": true,
+      "steps": 400,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2000.mp4",
+      "seconds": 239.6
+    },
+    {
+      "seed": 5052,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5052.mp4",
+      "seconds": 355.6
+    },
+    {
+      "seed": 2003,
+      "trained": true,
+      "steps": 454,
+      "placed": true,
+      "env_terminated": false,
+      "video": "trained_seed2003.mp4",
+      "seconds": 271.2
+    },
+    {
+      "seed": 5070,
+      "trained": false,
+      "steps": 447,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed5070.mp4",
+      "seconds": 267.9
+    },
+    {
+      "seed": 5072,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5072.mp4",
+      "seconds": 356.7
+    },
+    {
+      "seed": 5080,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5080.mp4",
+      "seconds": 358.2
+    },
+    {
+      "seed": 5092,
+      "trained": false,
+      "steps": 416,
+      "placed": true,
+      "env_terminated": false,
+      "video": "unseen_seed5092.mp4",
+      "seconds": 249.1
+    },
+    {
+      "seed": 5090,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5090.mp4",
+      "seconds": 357.5
+    },
+    {
+      "seed": 5104,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5104.mp4",
+      "seconds": 361.4
+    },
+    {
+      "seed": 5050,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5050.mp4",
+      "seconds": 356.9
+    },
+    {
+      "seed": 5060,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5060.mp4",
+      "seconds": 358.8
+    },
+    {
+      "seed": 5094,
+      "trained": false,
+      "steps": 600,
+      "placed": false,
+      "env_terminated": false,
+      "video": "unseen_seed5094.mp4",
+      "seconds": 358.4
+    }
+  ]
+}
