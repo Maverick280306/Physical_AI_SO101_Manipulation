@@ -1,21 +1,3 @@
-#!/usr/bin/env python
-"""Run the trained ACT policy on CPU with standard temporal ensembling.
-
-Manual evaluation: every episode is saved as an .mp4 (front | wrist cameras) so
-the rollouts can be reviewed later. Nothing is shown live.
-
-    python scripts/runit.py --num-seeds 10
-
-Seeds: 9:1 split of unseen vs. trained. Trained seeds are drawn from the
-successful demos in act_training_data/expert_report.json; unseen seeds are
-random and never in the range the expert attempted. The choice is reproducible
-via --sample-seed.
-
-Outputs (default outputs/eval/<timestamp>/): one video per episode and
-results.json. The `placed` flag uses the red-cube check from solve_path.py
-(not the environment's all-four-cubes success) and is only a hint for review.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -26,7 +8,6 @@ from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 
-import random
 import cv2
 import numpy as np
 import torch
@@ -40,44 +21,38 @@ from solve_path import check_placement, create_environment, inspect_environment
 REPO = Path(__file__).resolve().parents[1]
 FPS = 30
 
+def load_policy(path: str, coeff: float, device: str):
+    """Load a trained ACT policy and its pre/postprocessors onto `device`.
 
-def pick_seeds(report_path: Path, num: int, sample_seed: int) -> list[tuple[int, bool]]:
-    """Return (seed, is_trained) pairs with roughly 9 unseen : 1 trained."""
-    report = json.loads(report_path.read_text())
-    attempted = {r["seed"] for r in report["results"]}
-    trained_pool = sorted(r["seed"] for r in report["results"] if r["success"])
-    rng = np.random.default_rng(sample_seed)
-
-    n_trained = min(num, len(trained_pool), max(1, round(num / 10)))
-    trained = [int(s) for s in rng.choice(trained_pool, n_trained, replace=False)]
-
-    unseen: list[int] = []
-    while len(unseen) < num - n_trained:
-        s = int(rng.integers(0, 100_000))
-        if s not in attempted and s not in unseen:
-            unseen.append(s)
-    return [(s, True) for s in trained] + [(s, False) for s in unseen]
-
-
-def load_policy(path: Path, coeff: float):
+    Enables temporal ensembling with weight `coeff`, which makes the policy
+    predict a new action chunk every step. `path` is a local folder or a Hub
+    repo id. Returns (policy, preprocessor, postprocessor).
+    """
     cfg = PreTrainedConfig.from_pretrained(path)
-    cfg.device = "cpu"
+    cfg.device = device
     cfg.temporal_ensemble_coeff = coeff
     cfg.n_action_steps = 1  # required by temporal ensembling: query every step
     cfg.push_to_hub = False
     policy = ACTPolicy.from_pretrained(path, config=cfg)
-    policy.to("cpu").eval()
+    policy.to(device).eval()
     pre, post = make_pre_post_processors(
         cfg,
         pretrained_path=str(path),
-        preprocessor_overrides={"device_processor": {"device": "cpu"}},
+        # The preprocessor moves observations onto `device`; the postprocessor
+        # brings actions back to CPU so they can be converted to numpy for the env.
+        preprocessor_overrides={"device_processor": {"device": device}},
         postprocessor_overrides={"device_processor": {"device": "cpu"}},
     )
     return policy, pre, post
 
 
 def to_policy_obs(obs) -> dict:
-    """Env obs (batch of 1) -> unbatched tensors; the preprocessor adds the batch dim."""
+    """Convert one environment observation into the policy's input format.
+
+    Takes the joint state and the front and wrist images, drops the env's
+    batch dimension (the preprocessor adds it back), and turns images from
+    H x W x 3 uint8 into 3 x H x W floats in [0, 1].
+    """
     def image(name):
         frame = np.asarray(obs["pixels"][name])[0]  # H, W, 3 uint8
         return torch.from_numpy(frame).permute(2, 0, 1).float() / 255.0
@@ -89,6 +64,10 @@ def to_policy_obs(obs) -> dict:
 
 
 def open_writer(path: Path, width: int, height: int):
+    """Open an MP4 video writer at FPS, trying the avc1 codec before mp4v.
+
+    Raises RuntimeError if neither codec is available.
+    """
     for codec in ("avc1", "mp4v"):  # avc1 plays in browsers/VS Code; mp4v is the fallback
         writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*codec), FPS, (width, height))
         if writer.isOpened():
@@ -97,6 +76,7 @@ def open_writer(path: Path, width: int, height: int):
 
 
 def write_frame(writer, obs, label: str):
+    """Write the front and wrist images side by side as one frame, with `label` in the top-left corner."""
     front = np.asarray(obs["pixels"]["front"])[0]
     wrist = np.asarray(obs["pixels"]["wrist"])[0]
     frame = cv2.cvtColor(np.hstack((front, wrist)), cv2.COLOR_RGB2BGR)
@@ -105,6 +85,13 @@ def write_frame(writer, obs, label: str):
 
 
 def run_episode(h, policy, pre, post, seed, trained, max_steps, stop_on_place, video_path):
+    """Run one episode from reset seed `seed`, recording a video to `video_path`.
+
+    Stops after `max_steps`, when the environment ends the episode, or (if
+    `stop_on_place`) once the red cube has rested in the box for one second.
+    `trained` only labels the result. Returns a dict with the seed, steps
+    taken, whether the red cube ended up placed, and the video filename.
+    """
     obs, _ = h.venv.reset(seed=seed)
     policy.reset()
     pre.reset()
@@ -132,59 +119,61 @@ def run_episode(h, policy, pre, post, seed, trained, max_steps, stop_on_place, v
             "env_terminated": terminated, "video": video_path.name}
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    # p.add_argument("--num-seeds", type=int, required=True, help="Total episodes to run")
-    p.add_argument("--policy-path", type=Path, default=REPO / "act3")
-    p.add_argument("--report", type=Path, default=REPO / "act_training_data" / "expert_report.json",
-                   help="Expert report listing the trained seeds")
+def main(argv: list[str] | None = None) -> Path:
+    """Evaluate a policy on the seed lists below and save a video per episode.
+
+    Writes results.json after every episode, so an interrupted run keeps the
+    finished ones, then prints success counts for trained and unseen seeds.
+    `argv` defaults to the command line. Returns the output folder.
+    """
+    # Edit by hand: seeds the policy was trained on, and seeds it has never seen.
+    trained_seeds = [2000, 2003, 2006, 2009, 2012]
+    unseen_seeds = list(range(5050, 5120, 2))
+
+    p = argparse.ArgumentParser(description="Evaluate a trained ACT policy and save a video of every episode.")
+    p.add_argument("--policy-path", help="Local folder containing safetensors file or Hugging Face Hub repo id")
+    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--ensemble-coeff", type=float, default=0.01, help="Temporal ensembling coefficient")
     p.add_argument("--max-steps", type=int, default=600, help="Step limit per episode (expert demos take ~450)")
-    p.add_argument("--no-early-stop", action="store_true",
-                   help="Run to --max-steps even after the cube is placed")
-    p.add_argument("--sample-seed", type=int, default=0, help="RNG seed for choosing episode seeds")
-    p.add_argument("--out-dir", type=Path, help="Default: outputs/eval/<timestamp>")
-    args = p.parse_args()
-    # if args.num_seeds < 1 or args.max_steps < 1:
-    #     p.error("--num-seeds and --max-steps must be positive")
+    p.add_argument("--no-early-stop", action="store_true", help="Keep running after the cube is placed")
+    p.add_argument("--out-dir", type=Path, default=REPO / "outputs" / "eval" / time.strftime("%Y%m%d_%H%M%S"))
+    args = p.parse_args(argv)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    out_dir = args.out_dir or REPO / "outputs" / "eval" / time.strftime("%Y%m%d_%H%M%S")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    # seeds = pick_seeds(args.report, args.num_seeds, args.sample_seed)
-    seeds = [(2000 + 3*i, True) for i in range(5)] + [(5050 + 2*i, False) for i in range(35)]
-    random.shuffle(seeds)
-    print(f"[SEEDS] {sum(t for _, t in seeds)} trained, {sum(not t for _, t in seeds)} unseen: "
-          f"{[s for s, _ in seeds]}", flush=True)
-
-    policy, pre, post = load_policy(args.policy_path, args.ensemble_coeff)
+    seeds = [(s, True) for s in trained_seeds] + [(s, False) for s in unseen_seeds]
+    policy, pre, post = load_policy(args.policy_path, args.ensemble_coeff, args.device)
     venv = create_environment()
     venv.reset(seed=seeds[0][0])
     h = inspect_environment(venv)
+    print(f"[START] device={args.device}, {len(trained_seeds)} trained + {len(unseen_seeds)} unseen seeds",
+          flush=True)
 
     results = []
     try:
         for i, (seed, trained) in enumerate(seeds, 1):
-            name = f"{'trained' if trained else 'unseen'}_seed{seed}.mp4"
+            tag = "trained" if trained else "unseen"
             start = time.time()
             result = run_episode(h, policy, pre, post, seed, trained, args.max_steps,
-                                 not args.no_early_stop, out_dir / name)
+                                 not args.no_early_stop, args.out_dir / f"{tag}_seed{seed}.mp4")
             result["seconds"] = round(time.time() - start, 1)
             results.append(result)
-            print(f"[{i}/{len(seeds)}] seed={seed} {'trained' if trained else 'unseen'} "
-                  f"steps={result['steps']} placed={result['placed']} ({result['seconds']}s)", flush=True)
-            (out_dir / "results.json").write_text(json.dumps(
-                {"ensemble_coeff": args.ensemble_coeff, "max_steps": args.max_steps,
-                 "results": results}, indent=2) + "\n")
+            print(f"[{i}/{len(seeds)}] seed={seed} {tag} steps={result['steps']} "
+                  f"placed={result['placed']} ({result['seconds']}s)", flush=True)
+            # Rewritten after every episode so an interrupted run keeps what it finished.
+            summary = {"policy_path": args.policy_path, "device": args.device,
+                       "ensemble_coeff": args.ensemble_coeff, "max_steps": args.max_steps, "results": results}
+            (args.out_dir / "results.json").write_text(json.dumps(summary, indent=2) + "\n")
     except KeyboardInterrupt:
         print("[STOP] Interrupted; finished episodes were saved", flush=True)
     finally:
         venv.close()
 
-    for group, label in ((True, "trained"), (False, "unseen")):
-        rows = [r for r in results if r["trained"] is group]
-        if rows:
-            print(f"[SUMMARY] {label}: placed {sum(r['placed'] for r in rows)}/{len(rows)}")
-    print(f"[DONE] videos and results.json in {out_dir}")
+    for trained, tag in ((True, "trained"), (False, "unseen")):
+        placed = [r["placed"] for r in results if r["trained"] is trained]
+        if placed:
+            print(f"[SUMMARY] {tag}: placed {sum(placed)}/{len(placed)}")
+    print(f"[DONE] videos and results.json in {args.out_dir}")
+    return args.out_dir
 
 
 if __name__ == "__main__":
