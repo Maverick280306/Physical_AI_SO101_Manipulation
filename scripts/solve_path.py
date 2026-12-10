@@ -4,6 +4,7 @@
     python scripts/solve_path.py --no-record --episodes 1 --seed 1000
     python scripts/solve_path.py --no-record --episodes 1 --preview
     python scripts/solve_path.py --repo-id local/so101_expert --episodes 20
+    python scripts/solve_path.py --repo-id local/so101_recovery --episodes 50 --error-demo true
 
 Run in the same LeRobot environment as teleop_collect.py. Existing datasets are
 never overwritten. Failed starts are reported and discarded, not saved as demos.
@@ -341,6 +342,11 @@ class EpisodeResult:
     steps: int
     stage: str
     reason: str = ""
+    yaw_error_deg: float = 0.0
+    x_error_m: float = 0.0
+    y_error_m: float = 0.0
+    error_demo: bool = False
+    error_type: str = ""  # error demos only: "yaw", "position" or "both"
 
 
 def step_and_record(q: np.ndarray, context: EpisodeContext, allow_cube=False):
@@ -493,6 +499,85 @@ def check_placement(h: EnvironmentHandles) -> bool:
     )
 
 
+def sample_pregrasp_errors(h: EnvironmentHandles, seed: int):
+    """Seeded pregrasp errors: yaw in degrees (rarely large), x/y in metres."""
+    rng = np.random.default_rng([seed, 1])
+    if rng.random() < 0.02:
+        yaw = rng.uniform(-45.0, 45.0)
+    else:
+        yaw = np.clip(rng.normal(0.0, 3.0), -45.0, 45.0)
+    side = 2 * h.model.geom_size[h.model.body_geomadr[h.cube]][0]
+    x, y = rng.uniform(-side / 3, side / 3, 2)
+    return float(yaw), float(x), float(y)
+
+
+def sample_demo_errors(seed: int):
+    """Seeded starting error for a recovery demo: (type, yaw degrees, x, y metres).
+
+    Every demo gets both a yaw error and a horizontal offset (any direction).
+    The type, chosen with equal probability, says which of them is large:
+    a large yaw is 10-30 degrees (either direction) and a large offset is
+    1-3 cm, both with probability density rising linearly towards the maximum.
+    The other error is uniform: yaw within +/-20 degrees for "position",
+    offset of 0-2.5 cm for "yaw". "both" makes both errors large.
+    """
+    rng = np.random.default_rng([seed, 2])
+    kind = ("yaw", "position", "both")[rng.integers(3)]
+    yaw = x = y = 0.0
+    if kind != "position":
+        yaw = rng.choice((-1.0, 1.0)) * rng.triangular(10.0, 30.0, 30.0)
+    else:
+        yaw = rng.uniform(-20.0, 20.0)
+    if kind != "yaw":
+        distance = rng.triangular(0.01, 0.03, 0.03)
+    else:
+        distance = rng.uniform(0.0, 0.025)
+    angle = rng.uniform(0.0, 2 * np.pi)
+    x, y = distance * np.cos(angle), distance * np.sin(angle)
+    return kind, float(yaw), float(x), float(y)
+
+
+def _move_to_error_pose(position, rotation, jaw_opening, scene, context):
+    """Go above the cube, open the jaws, then move to the misaligned pose."""
+    h = context.handles
+    approach_pos, approach_rotation = get_stage_target("approach", scene, context.config)
+    q = solve_ik(approach_pos, approach_rotation, context.command, h, context.config)
+    q[5] = jaw_opening
+    execute_trajectory(generate_joint_trajectory(context.command, q, context.config), context)
+    _move_to(position, rotation, context)
+    if np.linalg.norm(h.data.xpos[h.cube] - scene["cube_pos"]) > 0.005:
+        raise PlanningError("Cube moved while setting up the starting error")
+
+
+def _commanded_pose(context):
+    """Site pose of the commanded joints; the real arm may sag slightly below it."""
+    h = context.handles
+    d = h.planning_data
+    d.qpos[:] = h.data.qpos
+    d.qpos[h.qadr] = context.command
+    mujoco.mj_forward(h.model, d)
+    return d.site_xpos[h.site].copy(), d.site_xmat[h.site].reshape(3, 3).copy()
+
+
+def _path_timing(clock, knot=None):
+    """Map normalized time to path parameter, optionally almost stopping at knot."""
+    if knot is None:
+        return 10 * clock**3 - 15 * clock**4 + 6 * clock**5
+    slow = 0.1875  # 10% of the single quintic's peak speed
+    result = np.empty_like(clock)
+    for mask, start, end, v0, v1 in (
+        (clock <= knot, 0.0, knot, 0.0, slow),
+        (clock > knot, knot, 1.0, slow, 0.0),
+    ):
+        span = end - start
+        u = (clock[mask] - start) / span
+        a, b = v0 * span, v1 * span
+        r, d = span - a, b - a
+        result[mask] = (start + a * u + (10 * r - 4 * d) * u**3
+                        + (-15 * r + 7 * d) * u**4 + (6 * r - 3 * d) * u**5)
+    return result
+
+
 def _planning_collisions(trajectory, h, carrying=False):
     """Count sampled penetrations, including the carried cube's swept poses.
 
@@ -541,6 +626,7 @@ class OptimizerPlan:
     closing_speed: float = 0.0
     vertical_start: int = 0
     vertical_xy: np.ndarray | None = None
+    parameter: np.ndarray | None = None
 
 
 def _jaw_openings(scene, rotation, context):
@@ -771,7 +857,7 @@ def _casadi_site_kinematics(h, ca):
     return fk
 
 
-def _smooth_optimizer_path(seed, points, rotations, vertical_segment, tangent, context):
+def _smooth_optimizer_path(seed, points, rotations, vertical_segment, tangent, context, offset_index=None):
     """Fit joint spline with Cartesian constraints using CasADi + IPOPT.
 
     IK provides an initial guess only. The final path is a C2 joint spline,
@@ -815,6 +901,14 @@ def _smooth_optimizer_path(seed, points, rotations, vertical_segment, tangent, c
             lateral = position[:2] - ca.DM(points[vertical_segment, :2])
             opt.subject_to(opt.bounded(-0.00075, lateral, 0.00075))
             opt.subject_to(ca.sumsqr(rotation-ca.DM(target_rotations[i])) <= 0.025)
+                # Hold the jaw heading at the wrong and the corrected pregrasp (0.5 deg).
+        if offset_index is not None and np.any(np.isclose(u, boundaries[offset_index:offset_index + 2], rtol=0, atol=1e-9)):
+            jaw_axis, goal = rotation[:, 2], target_rotations[i][:, 2]
+            cross = goal[0] * jaw_axis[1] - goal[1] * jaw_axis[0]
+            dot = goal[0] * jaw_axis[0] + goal[1] * jaw_axis[1]
+            limit = np.tan(np.deg2rad(0.5))
+            opt.subject_to(cross <= limit * dot)
+            opt.subject_to(-cross <= limit * dot)
     opt.minimize(cost)
     opt.set_initial(knots, initial)
     opt.solver("ipopt", {"expand": True, "print_time": False},
@@ -831,7 +925,7 @@ def _smooth_optimizer_path(seed, points, rotations, vertical_segment, tangent, c
     return SmoothJointPath(all_knots)
 
 
-def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None):
+def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None, offset_index=None):
     """Retiming includes all six joints and the closure tail in sampled limits."""
     config = context.config
     duration = path.minimum_duration(config)
@@ -843,7 +937,8 @@ def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None)
         count = int(np.ceil(duration * FPS))
         duration = count / FPS
         clock = np.linspace(0, 1, count + 1)
-        parameter = 10 * clock**3 - 15 * clock**4 + 6 * clock**5
+        knot = None if offset_index is None else boundaries[offset_index]
+        parameter = _path_timing(clock, knot)
         trajectory = path.evaluate(parameter)
         tail = None
         if jaw is not None:
@@ -881,7 +976,7 @@ def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None)
                     f"only {context.max_steps-context.steps} remain"
                 )
             vertical_end = int(np.searchsorted(parameter, boundaries[vertical_segment + 1]))
-            return OptimizerPlan(trajectory, vertical_end, tail, peak if jaw is not None else 0.)
+            return OptimizerPlan(trajectory, vertical_end, tail, peak if jaw is not None else 0., parameter=parameter)
         # Jaw peak must also slow down when time scaling is needed.
         duration *= max(1.1, 1.05 * ratio)
         if jaw is not None:
@@ -892,7 +987,7 @@ def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None)
     raise PlanningError("optimizer could not satisfy sampled motion limits")
 
 
-def optimizer(points, rotations, vertical_segment, context, carrying=False, jaw=None):
+def optimizer(points, rotations, vertical_segment, context, carrying=False, jaw=None, offset_index=None):
     """Optimize the Cartesian guides, then fit and retime a constrained joint spline.
 
     Vertical endpoints/tangents and endpoint orientations are fixed. Only free
@@ -906,6 +1001,8 @@ def optimizer(points, rotations, vertical_segment, context, carrying=False, jaw=
     reference = np.asarray(points, dtype=float)
     best, tangent = reference.copy(), 0.45
     fixed = {0, len(points) - 1, vertical_segment, vertical_segment + 1}
+    if offset_index is not None:
+        fixed.add(offset_index)  # the search must not move the deliberate error
     free = [i for i in range(len(points)) if i not in fixed]
     rng = np.random.default_rng(0)
     seed_failures = []
@@ -937,16 +1034,15 @@ def optimizer(points, rotations, vertical_segment, context, carrying=False, jaw=
         detail = seed_failures[0] if seed_failures else "no finite initialization objective"
         raise PlanningError(f"optimizer found no usable IK initialization; first rejection: {detail}")
     path, boundaries = _optimizer_ik(best, rotations, vertical_segment, tangent, context, 257)
-    smooth_path = _smooth_optimizer_path(path, best, rotations, vertical_segment, tangent, context)
-    plan = _optimizer_timed_path(smooth_path, context, boundaries, vertical_segment, jaw)
+    smooth_path = _smooth_optimizer_path(path, best, rotations, vertical_segment, tangent, context, offset_index)
+    plan = _optimizer_timed_path(smooth_path, context, boundaries, vertical_segment, jaw, offset_index)
     if np.any(plan.trajectory < h.lower - 1e-7) or np.any(plan.trajectory > h.upper + 1e-7):
         raise PlanningError("optimizer trajectory exceeds joint limits")
     if _planning_collisions(plan.trajectory, h, carrying):
         raise PlanningError("optimizer timed path failed collision validation")
     # Joint interpolation can deviate from Cartesian targets: reject, don't
     # silently call a curved or overshooting descent 'vertical'.
-    clock = np.linspace(0, 1, len(plan.trajectory))
-    parameter = 10 * clock**3 - 15 * clock**4 + 6 * clock**5
+    parameter = plan.parameter
     plan.vertical_start = int(np.searchsorted(parameter, boundaries[vertical_segment]))
     plan.vertical_xy = best[vertical_segment, :2].copy()
     expected, _, _ = _cartesian_curve(best, rotations, vertical_segment, parameter, tangent)
@@ -1031,10 +1127,19 @@ def _optimizer_step(q, index, plan, context, carrying=False):
             raise PlanningError("Physical vertical tracking drift exceeds 4 mm")
 
 
-def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800):
+def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800, error_demo=False):
     discard_episode(dataset)
     obs, _ = h.venv.reset(seed=seed)
-    context = EpisodeContext(h, config, obs, h.data.qpos[h.qadr].copy(), dataset, max_steps)
+    # Error demos start recording only once the arm is already misaligned.
+    context = EpisodeContext(h, config, obs, h.data.qpos[h.qadr].copy(),
+                             None if error_demo else dataset, max_steps)
+    if error_demo:
+        error_type, yaw_error, x_error, y_error = sample_demo_errors(seed)
+    else:
+        error_type = ""
+        yaw_error, x_error, y_error = sample_pregrasp_errors(h, seed)
+    errors = {"yaw_error_deg": yaw_error, "x_error_m": x_error, "y_error_m": y_error,
+              "error_demo": error_demo, "error_type": error_type}
     try:
         for _ in range(10):
             step_and_record(context.command, context)
@@ -1051,9 +1156,23 @@ def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800):
         jaw = _jaw_openings(scene, rotation, context)
         pre, _ = get_stage_target("pregrasp", scene, config)
         grasp, _ = get_stage_target("descend", scene, config)
-        points = np.array([scene["gripper_pos"], approach_pos, pre, grasp])
-        rotations = [scene["gripper_rotation"], approach_rotation, rotation, rotation]
-        plan = optimizer(points, rotations, 2, context, jaw=jaw)
+        wrong_pos = scene["cube_pos"] + [x_error, y_error, 0.045]
+        c, s = np.cos(np.deg2rad(yaw_error)), np.sin(np.deg2rad(yaw_error))
+        wrong_rotation = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]]) @ rotation
+        if error_demo:
+            context.stage = "error_setup"
+            _move_to_error_pose(wrong_pos, wrong_rotation, jaw[0], scene, context)
+            context.dataset, context.steps = dataset, 0
+            context.stage = "optimizer_reach"
+            start_pos, start_rotation = _commanded_pose(context)
+            points = np.array([start_pos, pre, grasp])
+            rotations = [start_rotation, rotation, rotation]
+            plan = optimizer(points, rotations, 1, context, jaw=jaw)
+        else:
+            points = np.array([scene["gripper_pos"], approach_pos, wrong_pos, pre, grasp])
+            rotations = [scene["gripper_rotation"], approach_rotation, wrong_rotation,
+                         rotation, rotation]
+            plan = optimizer(points, rotations, 3, context, jaw=jaw, offset_index=2)
         for index, q in enumerate(plan.trajectory[1:], 1):
             _optimizer_step(q, index, plan, context)
             if np.linalg.norm(h.data.xpos[h.cube] - scene["cube_pos"]) > 0.005:
@@ -1079,6 +1198,9 @@ def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800):
                 if not check_grasp(before, read_scene_state(h)):
                     raise PlanningError("Cube failed optimizer vertical test lift")
                 checked = True
+                if error_demo:  # recovery demos end here, once the lift is verified
+                    context.stage = "lifted"
+                    return EpisodeResult(True, seed, context.steps, context.stage, **errors)
             if checked and h.data.xpos[h.cube, 2] < 0.035:
                 raise PlanningError("Cube dropped during optimizer transfer")
         context.stage = "release"
@@ -1093,10 +1215,10 @@ def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800):
             step_and_record(context.command, context)
             if not check_placement(h):
                 raise PlanningError("Cube is not resting fully inside the box")
-        return EpisodeResult(True, seed, context.steps, context.stage)
+        return EpisodeResult(True, seed, context.steps, context.stage, **errors)
     except PlanningError as exc:
         discard_episode(dataset)
-        return EpisodeResult(False, seed, context.steps, context.stage, str(exc))
+        return EpisodeResult(False, seed, context.steps, context.stage, str(exc), **errors)
     except BaseException:
         discard_episode(dataset)
         raise
@@ -1116,7 +1238,8 @@ def collect_demonstrations(h, config, args, dataset=None) -> list[EpisodeResult]
     successes = 0
     try:
         for attempt in range(args.max_attempts):
-            result = run_optimizer_episode(h, config, args.seed + attempt, dataset, args.max_steps)
+            result = run_optimizer_episode(h, config, args.seed + attempt, dataset, args.max_steps,
+                                           error_demo=args.error_demo)
             if result.success:
                 save_successful_episode(dataset, result)
                 successes += 1
@@ -1137,6 +1260,7 @@ def collect_demonstrations(h, config, args, dataset=None) -> list[EpisodeResult]
                 "seed_start": args.seed,
                 "requested_episodes": args.episodes,
                 "recording": dataset is not None,
+                "error_demo": args.error_demo,
                 "successes": successes,
                 "attempts": len(results),
                 "failures_by_stage": dict(Counter(r.stage for r in results if not r.success)),
@@ -1164,6 +1288,8 @@ def parse_args(argv=None):
                         help="First reset seed; incremented for every attempt")
     parser.add_argument("--max-attempts", type=int, help="Default: three times --episodes")
     parser.add_argument("--max-steps", type=int, default=1800)
+    parser.add_argument("--error-demo", choices=("true", "false"), default="false",
+                        help="Record recovery demos: start misaligned above the cube, end after the lift")
     parser.add_argument("--no-record", action="store_true",
                         help="Run physics and cameras without writing a dataset")
     parser.add_argument("--preview", action="store_true",
@@ -1172,6 +1298,7 @@ def parse_args(argv=None):
     parser.add_argument("--max-velocity", type=float, default=0.8, help="Joint command limit, rad/s")
     parser.add_argument("--max-acceleration", type=float, default=1.6, help="Joint command limit, rad/s²")
     args = parser.parse_args(argv)
+    args.error_demo = args.error_demo == "true"
     args.max_attempts = args.max_attempts if args.max_attempts is not None else 3 * args.episodes
     if min(args.episodes, args.max_attempts, args.max_steps) <= 0:
         parser.error("Episode, attempt, and step counts must be positive")
