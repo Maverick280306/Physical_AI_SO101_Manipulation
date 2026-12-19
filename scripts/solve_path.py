@@ -34,6 +34,7 @@ from teleop_collect import (
 )
 
 TASK_DESCRIPTION = "Pick up the red cube and place it in the green box."
+CUSTOM_SEEDS = [1061, 2002, 2008, 3004, 3057, 3072, 3081, 3136, 3069, 5856, 25729, 31024, 32817, 42268, 46092, 95010, 99720]  # replace with your seeds
 
 
 @dataclass(frozen=True)
@@ -528,6 +529,28 @@ def sample_demo_errors(seed: int):
         yaw = rng.choice((-1.0, 1.0)) * rng.triangular(10.0, 30.0, 30.0)
     else:
         yaw = rng.uniform(-20.0, 20.0)
+    if kind != "yaw":
+        distance = rng.triangular(0.01, 0.03, 0.03)
+    else:
+        distance = rng.uniform(0.0, 0.025)
+    angle = rng.uniform(0.0, 2 * np.pi)
+    x, y = distance * np.cos(angle), distance * np.sin(angle)
+    return kind, float(yaw), float(x), float(y)
+
+def sample_45_errors(seed: int):
+    """Seeded starting error for a recovery demo: (type, yaw degrees, x, y metres).
+
+    Every demo gets both a yaw error and a horizontal offset (any direction).
+    The type, chosen with equal probability, says which of them is large:
+    a large yaw is 10-30 degrees (either direction) and a large offset is
+    1-3 cm, both with probability density rising linearly towards the maximum.
+    The other error is uniform: yaw within +/-20 degrees for "position",
+    offset of 0-2.5 cm for "yaw". "both" makes both errors large.
+    """
+    rng = np.random.default_rng([seed, 2])
+    kind = ("yaw", "both")[rng.integers(2)]
+    yaw = x = y = 0.0
+    yaw = rng.choice((-1.0, 1.0)) * rng.triangular(30.0, 44.0, 44.0)
     if kind != "yaw":
         distance = rng.triangular(0.01, 0.03, 0.03)
     else:
@@ -1134,7 +1157,7 @@ def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800, error_d
     context = EpisodeContext(h, config, obs, h.data.qpos[h.qadr].copy(),
                              None if error_demo else dataset, max_steps)
     if error_demo:
-        error_type, yaw_error, x_error, y_error = sample_demo_errors(seed)
+        error_type, yaw_error, x_error, y_error = sample_45_errors(seed)
     else:
         error_type = ""
         yaw_error, x_error, y_error = sample_pregrasp_errors(h, seed)
@@ -1272,6 +1295,46 @@ def collect_demonstrations(h, config, args, dataset=None) -> list[EpisodeResult]
           f"rate={successes / len(results):.1%}", flush=True)
     return results
 
+def collect_custom_seeds(h, config, args, dataset=None) -> list[EpisodeResult]:
+    """Run the expert on CUSTOM_SEEDS, saving every successful episode."""
+    results = []
+    successes = 0
+    try:
+        for idx, seed in enumerate(CUSTOM_SEEDS, 1):
+            result = run_optimizer_episode(
+                h, config, seed, dataset, args.max_steps, error_demo=args.error_demo
+            )
+            if result.success:
+                save_successful_episode(dataset, result)
+                successes += 1
+            results.append(result)
+            status = "PASS" if result.success else "REJECT"
+            print(
+                f"[{status}] ({idx}/{len(CUSTOM_SEEDS)}) seed={result.seed} steps={result.steps} "
+                f"stage={result.stage} successes={successes}/{len(CUSTOM_SEEDS)}"
+                + (f" reason={result.reason}" if result.reason else ""),
+                flush=True,
+            )
+    finally:
+        if args.report is not None:
+            report = {
+                "task": TASK_DESCRIPTION,
+                "config": asdict(config),
+                "mujoco_version": mujoco.__version__,
+                "seeds": CUSTOM_SEEDS,
+                "recording": dataset is not None,
+                "error_demo": args.error_demo,
+                "successes": successes,
+                "attempts": len(results),
+                "failures_by_stage": dict(Counter(r.stage for r in results if not r.success)),
+                "results": [asdict(r) for r in results],
+            }
+            args.report.parent.mkdir(parents=True, exist_ok=True)
+            args.report.write_text(json.dumps(report, indent=2) + "\n")
+    rate = successes / len(results) if results else 0.0
+    print(f"[SUMMARY] successes={successes} attempts={len(results)} rate={rate:.1%}", flush=True)
+    return results
+
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
@@ -1297,8 +1360,13 @@ def parse_args(argv=None):
     parser.add_argument("--report", type=Path, help="JSON attempt report; defaults inside recorded dataset")
     parser.add_argument("--max-velocity", type=float, default=0.8, help="Joint command limit, rad/s")
     parser.add_argument("--max-acceleration", type=float, default=1.6, help="Joint command limit, rad/s²")
+    parser.add_argument("--custom", choices=("true", "false"), default="false",
+                        help="Run on the hardcoded CUSTOM_SEEDS list instead of consecutive seeds")
     args = parser.parse_args(argv)
     args.error_demo = args.error_demo == "true"
+    args.custom = args.custom == "true"
+    if args.custom and not CUSTOM_SEEDS:
+        parser.error("CUSTOM_SEEDS is empty")
     args.max_attempts = args.max_attempts if args.max_attempts is not None else 3 * args.episodes
     if min(args.episodes, args.max_attempts, args.max_steps) <= 0:
         parser.error("Episode, attempt, and step counts must be positive")
@@ -1345,6 +1413,9 @@ def main(argv=None) -> int:
             args.root.parent.mkdir(parents=True, exist_ok=True)
             dataset = build_dataset(args.repo_id, args.root)
         print(f"[START] task=red_cube fps={FPS} recording={dataset is not None}", flush=True)
+        if args.custom:
+            results = collect_custom_seeds(h, config, args, dataset)
+            return 0 if all(r.success for r in results) else 2
         results = collect_demonstrations(h, config, args, dataset)
         return 0 if sum(r.success for r in results) >= args.episodes else 2
     except KeyboardInterrupt:
