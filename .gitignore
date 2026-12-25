@@ -1,16 +1,9 @@
-# Local datasets and training outputs -- large binary artifacts, not for git.
+# Local datasets, training outputs and unneccessary files -- large binary artifacts, not for git.
 datasets/
 outputs/
-*.mp4
-*.pt
-*.safetensors
+output/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
-
-# Generated simulator logs and local rollback copies.
+*.txt
 MUJOCO_LOG.TXT
-.local-backups/
-
-# My token
-my_token.txt
