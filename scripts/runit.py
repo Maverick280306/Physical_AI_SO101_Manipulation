@@ -14,7 +14,7 @@ import torch
 from huggingface_hub import hf_hub_download
 
 from lerobot.configs.policies import PreTrainedConfig
-from lerobot.policies.act.modeling_act import ACTPolicy
+from lerobot.policies.factory import get_policy_class, make_pre_post_processors
 from lerobot.policies.factory import make_pre_post_processors
 
 from solve_path import check_placement, create_environment, inspect_environment
@@ -58,11 +58,19 @@ def load_policy(path: str, coeff: float, device: str):
     """
     cfg = PreTrainedConfig.from_pretrained(path)
     cfg.device = device
-    cfg.temporal_ensemble_coeff = coeff
-    cfg.n_action_steps = 1  # required by temporal ensembling: query every step
     cfg.push_to_hub = False
-    policy = ACTPolicy.from_pretrained(path, config=cfg)
+
+    if cfg.type == 'act' and coeff is not None:
+        cfg.temporal_ensemble_coeff = coeff
+        cfg.n_action_steps = 1  # required by temporal ensembling: query every step
+    elif cfg.type == "diffusion":
+        cfg.noise_scheduler_type = "DDIM"
+        cfg.num_inference_steps = 15
+    
+    policy_cls = get_policy_class(cfg.type)
+    policy = policy_cls.from_pretrained(path, config=cfg)
     policy.to(device).eval()
+
     pre, post = make_pre_post_processors(
         cfg,
         pretrained_path=str(path),

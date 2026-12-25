@@ -1,0 +1,93 @@
+<mujoco model="so101_tape_tray_scene">
+  <!-- Point this to your existing SO-101 robot XML -->
+  <include file="so101_black.xml"/>
+
+  <compiler angle="radian" autolimits="true"/>
+
+  <!-- High-stability contact settings for pinching a thin, rollable rim -->
+  <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81"
+          cone="elliptic" impratio="10" noslip_iterations="5" iterations="100"/>
+
+  <visual>
+    <headlight diffuse="0.55 0.55 0.55" ambient="0.35 0.35 0.35" specular="0.1 0.1 0.1"/>
+    <rgba haze="0.9 0.9 0.9 1"/>
+    <global offwidth="640" offheight="480"/>
+  </visual>
+
+  <asset>
+    <material name="table_white" rgba="0.93 0.93 0.93 1" specular="0.15" shininess="0.2" roughness="0.6"/>
+    <material name="wall_gray" rgba="0.80 0.80 0.78 1" specular="0.05" roughness="0.9"/>
+    <material name="trim_metal" rgba="0.62 0.62 0.60 1" specular="0.4" shininess="0.5"/>
+    <material name="cardboard" rgba="0.58 0.45 0.32 1" specular="0.05" roughness="0.85"/>
+    <material name="tape_cream" rgba="0.92 0.90 0.84 1" specular="0.1" roughness="0.5"/>
+  </asset>
+
+  <worldbody>
+    <!-- Overhead diffuse room lighting (matches soft shadows in video_2) -->
+    <light name="overhead_key" pos="0.25 0.0 1.2" dir="0 0 -1"
+           diffuse="0.75 0.75 0.75" specular="0.1 0.1 0.1" castshadow="true"/>
+    <light name="front_fill" pos="0.8 -0.2 0.6" dir="-1 0.2 -0.6"
+           diffuse="0.3 0.3 0.3" specular="0.05 0.05 0.05" castshadow="false"/>
+
+    <!-- Cameras matching video_1 (front) and video_2 (top) -->
+    <camera name="front_cam" pos="1.0 -0.02 0.16"
+            xyaxes="0 1 0  -0.20 0 0.98" fovy="52"/>
+    <camera name="top_cam" pos="0.22 0.02 0.68"
+            xyaxes="0 1 0  -1 0 0" fovy="55"/>
+
+    <!-- Matte white tabletop -->
+    <geom name="table_surface" type="plane" pos="0 0 0" size="1.0 1.0 0.05"
+          material="table_white" condim="4" friction="0.7 0.005 0.002"/>
+
+    <!-- Back wall + vertical partition strip visible in video_1 -->
+    <geom name="back_wall" type="box" pos="-0.14 0 0.45" size="0.01 0.9 0.45"
+          material="wall_gray" contype="0" conaffinity="0"/>
+    <geom name="wall_trim" type="box" pos="-0.125 0.12 0.45" size="0.015 0.015 0.45"
+          material="trim_metal" contype="0" conaffinity="0"/>
+
+    <!-- Shallow cardboard tray (21cm x 15.5cm x 3.8cm) -->
+    <body name="cardboard_tray" pos="0.40 0.23 0.0">
+      <!-- Bottom -->
+      <geom name="tray_bottom" type="box" pos="0 0 0.002" size="0.105 0.0775 0.002"
+            material="cardboard" condim="4" friction="0.8 0.005 0.002"/>
+      <!-- Front (+X) and Back (-X) walls -->
+      <geom name="tray_wall_front" type="box" pos="0.103 0 0.019" size="0.002 0.0775 0.019"
+            material="cardboard" condim="4" friction="0.8 0.005 0.002"/>
+      <geom name="tray_wall_back" type="box" pos="-0.103 0 0.019" size="0.002 0.0775 0.019"
+            material="cardboard" condim="4" friction="0.8 0.005 0.002"/>
+      <!-- Left (+Y) and Right (-Y) walls -->
+      <geom name="tray_wall_left" type="box" pos="0 0.0755 0.019" size="0.105 0.002 0.019"
+            material="cardboard" condim="4" friction="0.8 0.005 0.002"/>
+      <geom name="tray_wall_right" type="box" pos="0 -0.0755 0.019" size="0.105 0.002 0.019"
+            material="cardboard" condim="4" friction="0.8 0.005 0.002"/>
+    </body>
+
+    <!--
+      Masking tape roll (hollow ring: R_mean = 0.043m, wall = 0.010m, width = 0.024m).
+      Standing upright on Z = 0.048m (outer radius). Built from 16 box segments so
+      gripper fingers can enter the hollow core.
+    -->
+    <body name="tape_roll" pos="0.22 -0.11 0.048" euler="0 0 0.35">
+      <freejoint name="tape_freejoint"/>
+      <inertial pos="0 0 0" mass="0.055" diaginertia="0.000055 0.00010 0.000055"/>
+
+      <!-- 16 segments in the X-Z plane (rolling axis along Y) -->
+      <geom type="box" pos=" 0.0430 0  0.0000" euler="0  0.0000 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos=" 0.0397 0  0.0165" euler="0 -0.3927 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos=" 0.0304 0  0.0304" euler="0 -0.7854 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos=" 0.0165 0  0.0397" euler="0 -1.1781 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos=" 0.0000 0  0.0430" euler="0 -1.5708 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos="-0.0165 0  0.0397" euler="0 -1.9635 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos="-0.0304 0  0.0304" euler="0 -2.3562 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos="-0.0397 0  0.0165" euler="0 -2.7489 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos="-0.0430 0  0.0000" euler="0  3.1416 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos="-0.0397 0 -0.0165" euler="0  2.7489 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos="-0.0304 0 -0.0304" euler="0  2.3562 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos="-0.0165 0 -0.0397" euler="0  1.9635 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos=" 0.0000 0 -0.0430" euler="0  1.5708 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos=" 0.0165 0 -0.0397" euler="0  1.1781 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos=" 0.0304 0 -0.0304" euler="0  0.7854 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+      <geom type="box" pos=" 0.0397 0 -0.0165" euler="0  0.3927 0" size="0.005 0.012 0.0086" material="tape_cream" condim="4" friction="1.0 0.008 0.002" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+    </body>
+  </worldbody>
+</mujoco>

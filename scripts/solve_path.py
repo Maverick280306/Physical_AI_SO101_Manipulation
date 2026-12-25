@@ -1,17 +1,10 @@
 #!/usr/bin/env python
-"""Generate physically executed red-cube pick/place demonstrations for ACT.
+"""Generate physically executed masking-tape pick/place demos using a forward-angled rim approach.
 
-    python scripts/solve_path.py --no-record --episodes 1 --seed 1000
-    python scripts/solve_path.py --no-record --episodes 1 --preview
-    python scripts/solve_path.py --repo-id local/so101_expert --episodes 20
-    python scripts/solve_path.py --repo-id local/so101_recovery --episodes 50 --error-demo true
-
-Run in the same LeRobot environment as teleop_collect.py. Existing datasets are
-never overwritten. Failed starts are reported and discarded, not saved as demos.
-
-The expert uses privileged MuJoCo state; recorded observations contain only the
-same joint state and two RGB cameras as teleop_collect.py. No live state is
-teleported by the planner. Arm calculations use radians and world-frame metres.
+    python solve_tape_path.py --xml SO101/so101_tape.xml --no-record --episodes 1 --seed 1000
+    python solve_tape_path.py --xml SO101/so101_tape.xml --no-record --episodes 1 --preview
+    python solve_tape_path.py --xml SO101/so101_tape.xml --repo-id local/so101_tape_expert --episodes 20
+    python solve_tape_path.py --xml SO101/so101_tape.xml --repo-id local/so101_tape_recovery --episodes 50 --error-demo true
 """
 
 from __future__ import annotations
@@ -30,23 +23,28 @@ import numpy as np
 
 from teleop_collect import (
     ACTION, FPS, JOINTS, OBS_STR, action_to_values, build_dataset, build_dataset_frame,
-    make_env, obs_to_values,
+    make_local_env, obs_to_values,
 )
 
-TASK_DESCRIPTION = "Pick up the red cube and place it in the green box."
-CUSTOM_SEEDS = [1061, 2002, 2008, 3004, 3057, 3072, 3081, 3136, 3069, 5856, 25729, 31024, 32817, 42268, 46092, 95010, 99720]  # replace with your seeds
+TASK_DESCRIPTION = "Pick up the masking tape roll and place it in the cardboard tray."
+BASE_XY = np.array([0.0388, 0.0])  # shoulder_pan axis XY in world frame
+TAPE_RIM_RADIUS = 0.043  # mean radius of the upright masking tape ring (m)
+CUSTOM_SEEDS = [1061, 2002, 2008, 3004, 3057, 3072, 3081, 3136, 3069, 5856]
 
 
 @dataclass(frozen=True)
 class ExpertConfig:
-    position_tolerance: float = 0.0015
-    orientation_tolerance: float = 0.07  # tolerate the SO-101 wrist's small axis skew
+    position_tolerance: float = 0.002
+    orientation_tolerance: float = 0.08
     max_velocity: float = 0.8  # rad/s, including the gripper hinge
     max_acceleration: float = 1.6  # rad/s²
-    approach_height: float = 0.08
-    transfer_height: float = 0.11
-    grasp_offset: float = -0.003  # site height relative to cube centre
-    open_gripper: float = 60.0
+    approach_back: float = 0.095  # pull-back distance behind rim for initial approach (m)
+    approach_up: float = 0.030  # height above rim for initial approach (m)
+    pregrasp_back: float = 0.055  # straight-line insertion distance along -finger_axis (m)
+    transfer_height: float = 0.145  # world Z during transfer over tray (m)
+    release_height: float = 0.105  # world Z when opening jaws over tray (m)
+    grasp_offset_z: float = -0.003  # site Z offset relative to top rim center (m)
+    open_gripper: float = 65.0
     closed_gripper: float = 0.0
     optimizer_iterations: int = 160
     max_jerk: float = 8.0  # rad/s³, optimized trajectories only
@@ -65,8 +63,8 @@ class EnvironmentHandles:
     lower: np.ndarray
     upper: np.ndarray
     site: int
-    cube: int
-    box: int
+    tape: int
+    tray: int
     robot_bodies: set[int]
     finger_bodies: set[int]
     preview: object = None
@@ -83,7 +81,6 @@ class LivePreview:
             pygame.display.init()
             self.screen = pygame.display.set_mode((640, 480), pygame.SWSURFACE)
         except pygame.error as exc:
-            # Capture SDL's error before shutdown clears its diagnostic state.
             detail = str(exc) or pygame.get_error() or "SDL returned no error description"
             display = os.environ.get("DISPLAY", "unset")
             driver = os.environ.get("SDL_VIDEODRIVER", "auto")
@@ -106,7 +103,7 @@ class LivePreview:
         frame = np.asarray(obs["pixels"]["front"])[0]
         surface = self.pygame.surfarray.make_surface(frame.transpose(1, 0, 2))
         self.screen.blit(surface, (0, 0))
-        self.pygame.display.set_caption(f"SO-101 expert | {stage} | ESC to stop")
+        self.pygame.display.set_caption(f"SO-101 tape expert | {stage} | ESC to stop")
         self.pygame.display.flip()
         self.clock.tick(FPS)
 
@@ -114,15 +111,11 @@ class LivePreview:
         self.pygame.display.quit()
 
 
-def create_environment():
-    """Use the same single, synchronous Hub environment as the teleop script."""
-    return make_env(
-        "lerobot/so101-tabletop-mujoco", n_envs=1, trust_remote_code=True
-    )["so101_tabletop"][0]
+def create_environment(xml_path: str | Path):
+    return make_local_env(xml_path)
 
 
 def inspect_environment(venv) -> EnvironmentHandles:
-    """Resolve this Hub model's required names after reset; reject incompatible models."""
     if venv.num_envs != 1 or not hasattr(venv, "envs"):
         raise ValueError("The expert requires one synchronous environment")
     env = venv.envs[0].unwrapped
@@ -147,26 +140,24 @@ def inspect_environment(venv) -> EnvironmentHandles:
     return EnvironmentHandles(
         venv, world, m, world.data, mujoco.MjData(m),
         m.jnt_qposadr[joints].copy(), m.jnt_dofadr[joints].copy(), lower, upper,
-        m.site("gripperframe").id, m.body("red_cube").id, m.body("box").id,
+        m.site("gripperframe").id, m.body("tape_roll").id, m.body("cardboard_tray").id,
         robot, {m.body("gripper").id, m.body("moving_jaw_so101_v1").id},
     )
 
 
 def read_scene_state(h: EnvironmentHandles) -> dict:
-    """Copy current state so snapshots stay valid after subsequent simulator steps."""
     return {
         "joints": h.data.qpos[h.qadr].copy(),
         "gripper_pos": h.data.site_xpos[h.site].copy(),
         "gripper_rotation": h.data.site_xmat[h.site].reshape(3, 3).copy(),
-        "cube_pos": h.data.xpos[h.cube].copy(),
-        "cube_rotation": h.data.xmat[h.cube].reshape(3, 3).copy(),
-        "box_pos": h.data.xpos[h.box].copy(),
-        "box_rotation": h.data.xmat[h.box].reshape(3, 3).copy(),
+        "tape_pos": h.data.xpos[h.tape].copy(),
+        "tape_rotation": h.data.xmat[h.tape].reshape(3, 3).copy(),
+        "tray_pos": h.data.xpos[h.tray].copy(),
+        "tray_rotation": h.data.xmat[h.tray].reshape(3, 3).copy(),
     }
 
 
 def env_action_to_model_joints(action: np.ndarray, h: EnvironmentHandles) -> np.ndarray:
-    """Convert six environment units to hinge radians without silently clipping."""
     action = np.asarray(action, dtype=float)
     if action.shape != (6,) or not np.all(np.isfinite(action)):
         raise ValueError("Action must contain six finite values")
@@ -176,7 +167,6 @@ def env_action_to_model_joints(action: np.ndarray, h: EnvironmentHandles) -> np.
 
 
 def model_joints_to_env_action(q: np.ndarray, h: EnvironmentHandles) -> np.ndarray:
-    """Convert six hinge positions to the action format consumed by venv.step."""
     q = np.asarray(q, dtype=float)
     if q.shape != (6,) or not np.all(np.isfinite(q)):
         raise ValueError("Joint configuration must contain six finite values")
@@ -192,7 +182,6 @@ class PlanningError(RuntimeError):
 def _pose_error(target_pos, target_rotation, data, site):
     position = target_pos - data.site_xpos[site]
     current = data.site_xmat[site].reshape(3, 3)
-    # Quaternion difference expressed in world coordinates, matching mj_jacSite.
     delta = np.empty(4)
     mujoco.mju_mat2Quat(delta, (target_rotation @ current.T).ravel())
     angular = np.empty(3)
@@ -202,13 +191,7 @@ def _pose_error(target_pos, target_rotation, data, site):
 
 def solve_ik(target_pos, target_rotation, q_seed, h: EnvironmentHandles,
              config: ExpertConfig, *, seed_limits=None) -> np.ndarray:
-    """Damped least-squares site IK, keeping the gripper hinge fixed.
-
-    Full orientation is requested only for the top-down poses supported by this
-    arm. Incompatible poses fail explicitly rather than returning a poor fit.
-    seed_limits optionally accepts a bounded approximate result ONLY for a
-    downstream constrained optimizer; normal control calls remain strict.
-    """
+    """Damped least-squares site IK, keeping the gripper hinge fixed."""
     target_pos = np.asarray(target_pos, dtype=float)
     target_rotation = np.asarray(target_rotation, dtype=float)
     if (target_pos.shape != (3,) or target_rotation.shape != (3, 3)
@@ -220,7 +203,7 @@ def solve_ik(target_pos, target_rotation, q_seed, h: EnvironmentHandles,
     d.qpos[:] = h.data.qpos
     d.qvel[:] = 0
     jac_pos, jac_rot = np.zeros((3, m.nv)), np.zeros((3, m.nv))
-    orientation_weight = 0.05  # metres/radian
+    orientation_weight = 0.05
     for _ in range(250):
         d.qpos[h.qadr] = q
         mujoco.mj_forward(m, d)
@@ -245,7 +228,6 @@ def solve_ik(target_pos, target_rotation, q_seed, h: EnvironmentHandles,
                 break
         if not improved:
             break
-    # Evaluate the last accepted iterate, including an update on iteration 250.
     d.qpos[h.qadr] = q
     mujoco.mj_forward(m, d)
     pos_error, rot_error = _pose_error(target_pos, target_rotation, d, h.site)
@@ -260,19 +242,49 @@ def solve_ik(target_pos, target_rotation, q_seed, h: EnvironmentHandles,
     )
 
 
-def top_down_rotation(jaw_yaw: float) -> np.ndarray:
-    """Site +X points down the fingers; site +Z runs across the jaw gap."""
-    x = np.array([0., 0., -1.])
-    z = np.array([np.cos(jaw_yaw), np.sin(jaw_yaw), 0.])
-    return np.column_stack((x, np.cross(z, x), z))
+def _radial_dir(position: np.ndarray) -> np.ndarray:
+    """Horizontal unit vector from the robot shoulder axis toward position."""
+    delta = np.array([position[0] - BASE_XY[0], position[1] - BASE_XY[1], 0.0], dtype=float)
+    norm = np.linalg.norm(delta)
+    if norm < 1e-6:
+        return np.array([1.0, 0.0, 0.0])
+    return delta / norm
+
+
+def radial_approach_rotation(position: np.ndarray, pitch: float = 0.45, roll: float = 0.0) -> np.ndarray:
+    """Forward-angled gripper pose in the arm's natural radial plane.
+
+    Site +X points forward along the radial line pitched down by `pitch` rad.
+    Site +Z (jaw opening axis) lies in the vertical radial plane at `roll = 0`,
+    so one jaw passes over the top rim and the other enters the hollow core.
+    """
+    r = _radial_dir(position)
+    u = np.array([0.0, 0.0, 1.0])
+    t = np.cross(u, r)
+    x = np.cos(pitch) * r - np.sin(pitch) * u
+    z_vert = np.sin(pitch) * r + np.cos(pitch) * u
+    y = np.cos(roll) * t + np.sin(roll) * z_vert
+    z = -np.sin(roll) * t + np.cos(roll) * z_vert
+    return np.column_stack((x, y, z))
+
+
+def _line_frame(p0: np.ndarray, p1: np.ndarray):
+    """Unit direction and two orthogonal normals for a straight-line segment."""
+    diff = np.asarray(p1, dtype=float) - np.asarray(p0, dtype=float)
+    length = float(np.linalg.norm(diff))
+    if length < 1e-9:
+        d_hat = np.array([0.0, 0.0, -1.0])
+    else:
+        d_hat = diff / length
+    ref = np.array([0.0, 0.0, 1.0]) if abs(d_hat[2]) < 0.9 else np.array([1.0, 0.0, 0.0])
+    n1 = np.cross(d_hat, ref)
+    n1 /= np.linalg.norm(n1)
+    n2 = np.cross(d_hat, n1)
+    return d_hat, n1, n2
 
 
 def generate_joint_trajectory(q_start, q_goal, config: ExpertConfig,
                               min_duration: float = 0.5) -> np.ndarray:
-    """Sample a quintic rest-to-rest motion; bounds are analytical, not guessed.
-
-    Includes both endpoints. Execution skips the initial sample, already held.
-    """
     start, goal = np.asarray(q_start, dtype=float), np.asarray(q_goal, dtype=float)
     if start.shape != (6,) or goal.shape != (6,) or not np.all(np.isfinite([start, goal])):
         raise ValueError("Expected two finite six-joint configurations")
@@ -287,27 +299,22 @@ def generate_joint_trajectory(q_start, q_goal, config: ExpertConfig,
     return start + blend[:, None] * (goal - start)
 
 
-def _unintended_contacts(h: EnvironmentHandles, data, allow_cube: bool) -> list[str]:
+def _unintended_contacts(h: EnvironmentHandles, data, allow_tape: bool) -> list[str]:
     collisions = []
     for contact in data.contact:
-        if contact.dist > -0.001:  # tolerate sub-millimetre contact softness
+        if contact.dist > -0.001:
             continue
         a, b = (int(h.model.geom_bodyid[g]) for g in (contact.geom1, contact.geom2))
         if a not in h.robot_bodies and b not in h.robot_bodies:
             continue
-        if allow_cube and ((a == h.cube and b in h.finger_bodies)
-                           or (b == h.cube and a in h.finger_bodies)):
+        if allow_tape and ((a == h.tape and b in h.finger_bodies)
+                           or (b == h.tape and a in h.finger_bodies)):
             continue
         collisions.append(f"{h.model.body(a).name or 'world'}/{h.model.body(b).name or 'world'}")
     return collisions
 
 
-def validate_joint_trajectory(trajectory, h: EnvironmentHandles, allow_cube=False):
-    """Screen each sample for limits and robot collisions on a separate state.
-
-    Other objects stay at their current poses. This is not a predictive contact
-    simulation or a guarantee about a carried object's swept volume.
-    """
+def validate_joint_trajectory(trajectory, h: EnvironmentHandles, allow_tape=False):
     if (trajectory.ndim != 2 or trajectory.shape[1] != 6
             or not np.all(np.isfinite(trajectory))):
         raise PlanningError("Invalid trajectory")
@@ -319,7 +326,7 @@ def validate_joint_trajectory(trajectory, h: EnvironmentHandles, allow_cube=Fals
     for q in trajectory:
         d.qpos[h.qadr] = q
         mujoco.mj_forward(h.model, d)
-        collisions = _unintended_contacts(h, d, allow_cube)
+        collisions = _unintended_contacts(h, d, allow_tape)
         if collisions:
             raise PlanningError(f"Predicted collision: {collisions[0]}")
 
@@ -347,15 +354,10 @@ class EpisodeResult:
     x_error_m: float = 0.0
     y_error_m: float = 0.0
     error_demo: bool = False
-    error_type: str = ""  # error demos only: "yaw", "position" or "both"
+    error_type: str = ""
 
 
-def step_and_record(q: np.ndarray, context: EpisodeContext, allow_cube=False):
-    """Execute through the public action interface; buffer the preceding observation.
-
-    LeRobot spools camera images to disk, avoiding an episode-sized RGB RAM buffer.
-    Nothing is committed as an episode until placement has been verified.
-    """
+def step_and_record(q: np.ndarray, context: EpisodeContext, allow_tape=False):
     h = context.handles
     if h.preview is not None:
         h.preview.poll()
@@ -386,194 +388,153 @@ def step_and_record(q: np.ndarray, context: EpisodeContext, allow_cube=False):
         raise PlanningError("Non-finite simulator state")
     if np.max(np.abs(h.data.qpos[h.qadr[:5]] - q[:5])) > 0.45:
         raise PlanningError("Arm tracking error exceeds 0.45 rad")
-    contacts = _unintended_contacts(h, h.data, allow_cube)
+    contacts = _unintended_contacts(h, h.data, allow_tape)
     if contacts:
         raise PlanningError(f"Execution collision: {contacts[0]}")
 
 
-def execute_trajectory(trajectory, context: EpisodeContext, allow_cube=False):
-    """Validate then execute a smooth trajectory, checking physical tracking."""
+def execute_trajectory(trajectory, context: EpisodeContext, allow_tape=False):
     h = context.handles
-    validate_joint_trajectory(trajectory, h, allow_cube)
+    validate_joint_trajectory(trajectory, h, allow_tape)
     for q in trajectory[1:]:
-        step_and_record(q, context, allow_cube)
-    # Allow the physical servo to settle without a new command discontinuity.
+        step_and_record(q, context, allow_tape)
     for _ in range(round(0.3 * FPS)):
-        step_and_record(trajectory[-1], context, allow_cube)
+        step_and_record(trajectory[-1], context, allow_tape)
     if np.max(np.abs(h.data.qpos[h.qadr[:5]] - trajectory[-1, :5])) > 0.12:
         raise PlanningError("Arm did not settle within 0.12 rad")
 
 
 def discard_episode(dataset):
-    """Drain image-writer threads before deleting a failed attempt's temp images."""
     if dataset is not None:
-        # LeRobot's delete operation does not itself drain pending image writes.
         if dataset.writer.image_writer is not None:
             dataset.writer.image_writer.wait_until_done()
         dataset.clear_episode_buffer()
 
 
-def transfer_rotation(position: np.ndarray) -> np.ndarray:
-    """Tilt fingers outward for high targets beyond the vertical wrist workspace."""
-    yaw = np.arctan2(position[1], position[0] - 0.01)
-    c, s = np.cos(yaw), np.sin(yaw)
-    radial = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
-    tilt = 0.7
-    c, s = np.cos(tilt), np.sin(tilt)
-    pitch = np.array([[c, 0, -s], [0, 1., 0], [s, 0, c]])
-    return radial @ pitch @ top_down_rotation(0)
+def _rim_pos(scene: dict, config: ExpertConfig) -> np.ndarray:
+    """Top rim center of the upright masking tape roll."""
+    pos = scene["tape_pos"].copy()
+    pos[2] += TAPE_RIM_RADIUS + config.grasp_offset_z
+    return pos
 
 
-def get_stage_target(stage: str, scene: dict, config: ExpertConfig):
-    """Object-relative position and rotation for the current motion stage."""
-    if stage in ("approach", "pregrasp", "descend"):
-        pos = scene["cube_pos"].copy()
-        if stage == "approach":
-            pos[2] += config.approach_height
-        elif stage == "pregrasp":
-            pos[2] += 0.035
-        else:
-            pos[2] += config.grasp_offset
-    elif stage in ("transfer", "lower", "retreat"):
-        pos = scene["box_pos"].copy()
-        pos[2] += config.transfer_height if stage != "lower" else 0.065
+def _approach_pose(scene: dict, config: ExpertConfig, pitch: float = 0.45, roll: float = 0.0):
+    """Staging pose behind and slightly above the top rim along the radial line."""
+    rim = _rim_pos(scene, config)
+    r = _radial_dir(rim)
+    pos = rim - config.approach_back * r + np.array([0.0, 0.0, config.approach_up])
+    rot = radial_approach_rotation(rim, pitch=pitch, roll=roll)
+    return pos, rot
+
+
+def _tray_pose(stage: str, scene: dict, config: ExpertConfig, roll: float = 0.0):
+    pos = scene["tray_pos"].copy()
+    if stage == "lower":
+        pos[2] += config.release_height
+        pitch = 0.55
     else:
-        raise ValueError(f"Unknown motion stage: {stage}")
-    return pos, transfer_rotation(pos)
+        pos[2] += config.transfer_height
+        pitch = 0.45
+    return pos, radial_approach_rotation(pos, pitch=pitch, roll=roll)
 
 
-def _move_to(pos, rotation, context: EpisodeContext, allow_cube=False):
+def _move_to(pos, rotation, context: EpisodeContext, allow_tape=False):
     q = solve_ik(pos, rotation, context.command, context.handles, context.config)
     trajectory = generate_joint_trajectory(context.command, q, context.config)
-    execute_trajectory(trajectory, context, allow_cube)
+    execute_trajectory(trajectory, context, allow_tape)
 
 
-def choose_grasp(scene: dict, context: EpisodeContext) -> np.ndarray:
-    """Choose the shortest feasible cube-aligned grasp, screening nearby obstacles."""
+def choose_grasp(scene: dict, context: EpisodeContext):
+    """Select a reachable, collision-free forward-angled rim grasp (pregrasp, grasp, rot, pitch, roll)."""
     h, config = context.handles, context.config
-    cube_yaw = np.arctan2(scene["cube_rotation"][1, 0], scene["cube_rotation"][0, 0])
-    grasp_pos, _ = get_stage_target("descend", scene, config)
-    pre_pos, _ = get_stage_target("pregrasp", scene, config)
+    base_rim = _rim_pos(scene, config)
     candidates = []
-    for yaw in cube_yaw + np.arange(4) * np.pi / 2:
-        rotation = top_down_rotation(yaw)
-        try:
-            grasp = solve_ik(grasp_pos, rotation, context.command, h, config)
-            pre = solve_ik(pre_pos, rotation, grasp, h, config)
-            closed = grasp.copy()
-            closed[5] = env_action_to_model_joints(
-                np.array([0, 0, 0, 0, 0, config.closed_gripper]), h)[5]
-            for start, goal, allow_cube in (
-                (context.command, pre, False), (pre, grasp, True), (grasp, closed, True)
-            ):
-                validate_joint_trajectory(generate_joint_trajectory(start, goal, config), h, allow_cube)
-            candidates.append((np.linalg.norm(pre - context.command), rotation))
-        except PlanningError:
-            continue
+    reasons = Counter()
+    for pitch in (0.45, 0.35, 0.58):
+        for roll in (0.0, np.pi):
+            for dz in (0.0, 0.003, -0.003):
+                grasp_pos = base_rim + np.array([0.0, 0.0, dz])
+                rotation = radial_approach_rotation(grasp_pos, pitch=pitch, roll=roll)
+                finger_dir = rotation[:, 0]
+                pre_pos = grasp_pos - config.pregrasp_back * finger_dir
+                try:
+                    pre_q = solve_ik(pre_pos, rotation, context.command, h, config)
+                    grasp_q = solve_ik(grasp_pos, rotation, pre_q, h, config)
+                    closed_q = grasp_q.copy()
+                    closed_q[5] = env_action_to_model_joints(
+                        np.array([0, 0, 0, 0, 0, config.closed_gripper]), h)[5]
+                    for start, goal, allow_tape in (
+                        (context.command, pre_q, False),
+                        (pre_q, grasp_q, True),
+                        (grasp_q, closed_q, True),
+                    ):
+                        validate_joint_trajectory(
+                            generate_joint_trajectory(start, goal, config), h, allow_tape
+                        )
+                    cost = float(np.linalg.norm(pre_q - context.command)) + 0.2 * abs(pitch - 0.45) + 5.0 * abs(dz)
+                    candidates.append((cost, pre_pos, grasp_pos, rotation, pitch, roll))
+                except PlanningError as exc:
+                    reasons[str(exc)] += 1
+                    continue
     if not candidates:
-        raise PlanningError("No reachable, collision-free vertical grasp/pregrasp pair")
-    return min(candidates, key=lambda item: item[0])[1]
+        summary = "; ".join(f"{k} (x{v})" for k, v in reasons.most_common(3))
+        raise PlanningError(f"No grasp found: {summary}")
+    _, pre_pos, grasp_pos, rotation, pitch, roll = min(candidates, key=lambda item: item[0])
+    return pre_pos, grasp_pos, rotation, pitch, roll
 
 
 def check_grasp(before: dict, after: dict) -> bool:
-    """Require actual cube lift and a stable cube-to-site displacement."""
-    rise = after["cube_pos"][2] - before["cube_pos"][2]
-    relative_before = before["cube_pos"] - before["gripper_pos"]
-    relative_after = after["cube_pos"] - after["gripper_pos"]
-    return bool(rise > 0.02 and np.linalg.norm(relative_after - relative_before) < 0.025)
+    rise = after["tape_pos"][2] - before["tape_pos"][2]
+    relative_before = before["tape_pos"] - before["gripper_pos"]
+    relative_after = after["tape_pos"] - after["gripper_pos"]
+    return bool(rise > 0.02 and np.linalg.norm(relative_after - relative_before) < 0.035)
 
 
 def check_placement(h: EnvironmentHandles) -> bool:
-    """Require the whole cube inside the box footprint and resting near its floor."""
-    rotation = h.data.xmat[h.box].reshape(3, 3)
-    local = rotation.T @ (h.data.xpos[h.cube] - h.data.xpos[h.box])
-    geom = h.model.body_geomadr[h.cube]
-    half_size = h.model.geom_size[geom]
-    relative_rotation = rotation.T @ h.data.xmat[h.cube].reshape(3, 3)
-    extent = np.abs(relative_rotation) @ half_size
-    cube_joint = h.model.body_jntadr[h.cube]
-    dof = h.model.jnt_dofadr[cube_joint]
+    rotation = h.data.xmat[h.tray].reshape(3, 3)
+    local = rotation.T @ (h.data.xpos[h.tape] - h.data.xpos[h.tray])
+    tape_joint = h.model.body_jntadr[h.tape]
+    dof = h.model.jnt_dofadr[tape_joint]
     return bool(
-        np.all(np.abs(local[:2]) + extent[:2] < 0.044)
-        and 0.014 < local[2] < 0.035
-        and np.linalg.norm(h.data.qvel[dof:dof + 3]) < 0.02
+        abs(local[0]) < 0.095
+        and abs(local[1]) < 0.068
+        and 0.008 < local[2] < 0.065
+        and np.linalg.norm(h.data.qvel[dof:dof + 3]) < 0.03
     )
 
 
-def sample_pregrasp_errors(h: EnvironmentHandles, seed: int):
-    """Seeded pregrasp errors: yaw in degrees (rarely large), x/y in metres."""
+def sample_pregrasp_errors(seed: int):
+    """Small seeded pregrasp perturbations (roll deg, lateral/vertical offset m)."""
     rng = np.random.default_rng([seed, 1])
     if rng.random() < 0.02:
-        yaw = rng.uniform(-45.0, 45.0)
+        roll_err = rng.uniform(-15.0, 15.0)
     else:
-        yaw = np.clip(rng.normal(0.0, 3.0), -45.0, 45.0)
-    side = 2 * h.model.geom_size[h.model.body_geomadr[h.cube]][0]
-    x, y = rng.uniform(-side / 3, side / 3, 2)
-    return float(yaw), float(x), float(y)
+        roll_err = np.clip(rng.normal(0.0, 2.5), -15.0, 15.0)
+    x, y = rng.uniform(-0.010, 0.010, 2)
+    return float(roll_err), float(x), float(y)
 
-
-def sample_demo_errors(seed: int):
-    """Seeded starting error for a recovery demo: (type, yaw degrees, x, y metres).
-
-    Every demo gets both a yaw error and a horizontal offset (any direction).
-    The type, chosen with equal probability, says which of them is large:
-    a large yaw is 10-30 degrees (either direction) and a large offset is
-    1-3 cm, both with probability density rising linearly towards the maximum.
-    The other error is uniform: yaw within +/-20 degrees for "position",
-    offset of 0-2.5 cm for "yaw". "both" makes both errors large.
-    """
-    rng = np.random.default_rng([seed, 2])
-    kind = ("yaw", "position", "both")[rng.integers(3)]
-    yaw = x = y = 0.0
-    if kind != "position":
-        yaw = rng.choice((-1.0, 1.0)) * rng.triangular(10.0, 30.0, 30.0)
-    else:
-        yaw = rng.uniform(-20.0, 20.0)
-    if kind != "yaw":
-        distance = rng.triangular(0.01, 0.03, 0.03)
-    else:
-        distance = rng.uniform(0.0, 0.025)
-    angle = rng.uniform(0.0, 2 * np.pi)
-    x, y = distance * np.cos(angle), distance * np.sin(angle)
-    return kind, float(yaw), float(x), float(y)
 
 def sample_45_errors(seed: int):
-    """Seeded starting error for a recovery demo: (type, yaw degrees, x, y metres).
-
-    Every demo gets both a yaw error and a horizontal offset (any direction).
-    The type, chosen with equal probability, says which of them is large:
-    a large yaw is 10-30 degrees (either direction) and a large offset is
-    1-3 cm, both with probability density rising linearly towards the maximum.
-    The other error is uniform: yaw within +/-20 degrees for "position",
-    offset of 0-2.5 cm for "yaw". "both" makes both errors large.
-    """
     rng = np.random.default_rng([seed, 2])
     kind = ("yaw", "both")[rng.integers(2)]
-    yaw = x = y = 0.0
-    yaw = rng.choice((-1.0, 1.0)) * rng.triangular(30.0, 44.0, 44.0)
-    if kind != "yaw":
-        distance = rng.triangular(0.01, 0.03, 0.03)
-    else:
-        distance = rng.uniform(0.0, 0.025)
+    roll_err = rng.choice((-1.0, 1.0)) * rng.triangular(12.0, 25.0, 25.0)
+    distance = rng.triangular(0.01, 0.022, 0.022) if kind != "yaw" else rng.uniform(0.0, 0.015)
     angle = rng.uniform(0.0, 2 * np.pi)
-    x, y = distance * np.cos(angle), distance * np.sin(angle)
-    return kind, float(yaw), float(x), float(y)
+    return kind, float(roll_err), float(distance * np.cos(angle)), float(distance * np.sin(angle))
 
 
-def _move_to_error_pose(position, rotation, jaw_opening, scene, context):
-    """Go above the cube, open the jaws, then move to the misaligned pose."""
+def _move_to_error_pose(position, rotation, jaw_opening, scene, context, pitch, roll):
     h = context.handles
-    approach_pos, approach_rotation = get_stage_target("approach", scene, context.config)
+    approach_pos, approach_rotation = _approach_pose(scene, context.config, pitch=pitch, roll=roll)
     q = solve_ik(approach_pos, approach_rotation, context.command, h, context.config)
     q[5] = jaw_opening
     execute_trajectory(generate_joint_trajectory(context.command, q, context.config), context)
     _move_to(position, rotation, context)
-    if np.linalg.norm(h.data.xpos[h.cube] - scene["cube_pos"]) > 0.005:
-        raise PlanningError("Cube moved while setting up the starting error")
+    if np.linalg.norm(h.data.xpos[h.tape] - scene["tape_pos"]) > 0.005:
+        raise PlanningError("Tape roll moved while setting up the starting error")
 
 
 def _commanded_pose(context):
-    """Site pose of the commanded joints; the real arm may sag slightly below it."""
     h = context.handles
     d = h.planning_data
     d.qpos[:] = h.data.qpos
@@ -583,10 +544,9 @@ def _commanded_pose(context):
 
 
 def _path_timing(clock, knot=None):
-    """Map normalized time to path parameter, optionally almost stopping at knot."""
     if knot is None:
         return 10 * clock**3 - 15 * clock**4 + 6 * clock**5
-    slow = 0.1875  # 10% of the single quintic's peak speed
+    slow = 0.1875
     result = np.empty_like(clock)
     for mask, start, end, v0, v1 in (
         (clock <= knot, 0.0, knot, 0.0, slow),
@@ -602,40 +562,32 @@ def _path_timing(clock, knot=None):
 
 
 def _planning_collisions(trajectory, h, carrying=False):
-    """Count sampled penetrations, including the carried cube's swept poses.
-
-    Only planning_data is changed. The rigid attachment is a planning
-    approximation; execution still relies exclusively on physical finger contact.
-    Checks are discrete and do not certify continuous collision freedom.
-    """
     d = h.planning_data
     d.qpos[:] = h.data.qpos
     d.qvel[:] = 0
     site_rotation = h.data.site_xmat[h.site].reshape(3, 3)
-    offset = site_rotation.T @ (h.data.xpos[h.cube] - h.data.site_xpos[h.site])
-    relative_rotation = site_rotation.T @ h.data.xmat[h.cube].reshape(3, 3)
-    cube_qadr = h.model.jnt_qposadr[h.model.body_jntadr[h.cube]]
+    offset = site_rotation.T @ (h.data.xpos[h.tape] - h.data.site_xpos[h.site])
+    relative_rotation = site_rotation.T @ h.data.xmat[h.tape].reshape(3, 3)
+    tape_qadr = h.model.jnt_qposadr[h.model.body_jntadr[h.tape]]
     violations = 0
     for q in trajectory:
         d.qpos[h.qadr] = q
         mujoco.mj_forward(h.model, d)
         if carrying:
             rotation = d.site_xmat[h.site].reshape(3, 3)
-            d.qpos[cube_qadr:cube_qadr + 3] = d.site_xpos[h.site] + rotation @ offset
+            d.qpos[tape_qadr:tape_qadr + 3] = d.site_xpos[h.site] + rotation @ offset
             quaternion = np.empty(4)
             mujoco.mju_mat2Quat(quaternion, (rotation @ relative_rotation).ravel())
-            d.qpos[cube_qadr + 3:cube_qadr + 7] = quaternion
+            d.qpos[tape_qadr + 3:tape_qadr + 7] = quaternion
             mujoco.mj_forward(h.model, d)
-        # Before grasping, the cube is an obstacle too. Only the carried-cube
-        # phase permits intentional finger/cube contact.
-        violations += len(_unintended_contacts(h, d, allow_cube=carrying))
+        violations += len(_unintended_contacts(h, d, allow_tape=carrying))
         if carrying:
             for contact in d.contact:
                 if contact.dist >= -0.001:
                     continue
                 a, b = (int(h.model.geom_bodyid[g]) for g in (contact.geom1, contact.geom2))
-                if h.cube in (a, b):
-                    other = b if a == h.cube else a
+                if h.tape in (a, b):
+                    other = b if a == h.tape else a
                     if other not in h.finger_bodies:
                         violations += 1
     return violations
@@ -644,80 +596,61 @@ def _planning_collisions(trajectory, h, carrying=False):
 @dataclass
 class OptimizerPlan:
     trajectory: np.ndarray
-    vertical_end: int
+    linear_end: int
     closure_tail: np.ndarray | None = None
     closing_speed: float = 0.0
-    vertical_start: int = 0
-    vertical_xy: np.ndarray | None = None
+    linear_start: int = 0
+    line_origin: np.ndarray | None = None
+    line_n1: np.ndarray | None = None
+    line_n2: np.ndarray | None = None
     parameter: np.ndarray | None = None
 
 
-def _jaw_openings(scene, rotation, context):
-    """Find cube-sized open and handoff angles using the actual jaw-tip geometry.
-
-    Handoff retains a small gap; contact is handled by the physical closure tail.
-    This is a geometric estimate, not a force or friction model.
-    """
+def _jaw_openings(grasp_pos, rotation, context):
+    """Find collision-free open and handoff angles directly from MuJoCo contacts."""
     h = context.handles
-    cube_geom = h.model.body_geomadr[h.cube]
-    width = 2 * np.sum(np.abs(rotation[:, 2] @ scene["cube_rotation"])
-                       * h.model.geom_size[cube_geom])
-    fixed = h.model.geom("fixed_jaw_sph_tip1").id
-    moving = h.model.geom("moving_jaw_sph_tip1").id
     d = h.planning_data
-    grasp_pos, _ = get_stage_target("descend", scene, context.config)
     grasp_q = solve_ik(grasp_pos, rotation, context.command, h, context.config)
     d.qpos[:] = h.data.qpos
     d.qpos[h.qadr] = grasp_q
-    choices = []
-    for angle in np.linspace(h.lower[5], h.upper[5], 401):
+    closed = env_action_to_model_joints(
+        np.array([0, 0, 0, 0, 0, context.config.closed_gripper]), h)[5]
+
+    min_clear = None
+    for angle in np.linspace(max(closed, h.lower[5]), h.upper[5], 201):
         d.qpos[h.qadr[5]] = angle
         mujoco.mj_forward(h.model, d)
-        axis = d.site_xmat[h.site].reshape(3, 3)[:, 2]
-        fixed_offset = np.dot(d.geom_xpos[fixed] - d.site_xpos[h.site], axis)
-        if fixed_offset > 0:
-            axis = -axis
-            fixed_offset = -fixed_offset
-        moving_offset = np.dot(d.geom_xpos[moving] - d.site_xpos[h.site], axis)
-        # The fixed jaw is offset from the site. Total jaw-to-jaw width alone
-        # overestimates the space available to a cube centered on that site.
-        gap = 2 * min(-fixed_offset - h.model.geom_size[fixed, 0],
-                      moving_offset - h.model.geom_size[moving, 0])
         clear = True
         for contact in d.contact:
             bodies = [int(h.model.geom_bodyid[g]) for g in (contact.geom1, contact.geom2)]
-            if h.cube in bodies and any(b in h.robot_bodies for b in bodies) and contact.dist < -0.0001:
+            if h.tape in bodies and any(b in h.robot_bodies for b in bodies) and contact.dist < -0.0002:
                 clear = False
                 break
-        choices.append((angle, gap, clear))
-    closed = env_action_to_model_joints(np.array([0, 0, 0, 0, 0, context.config.closed_gripper]), h)[5]
-    def opening(clearance):
-        candidates = [angle for angle, gap, clear in choices
-                      if angle > closed and clear and gap >= width + clearance]
-        if not candidates:
-            raise PlanningError("Cube does not fit the jaw opening with clearance")
-        return min(candidates)
-    handoff, opened = opening(0.002), opening(0.008)
-    if not closed < handoff < opened:
+        if clear:
+            min_clear = float(angle)
+            break
+
+    if min_clear is None:
+        raise PlanningError("Tape rim does not fit inside the jaw opening with clearance")
+
+    handoff = min(h.upper[5] - 0.05, min_clear + 0.06)
+    opened = min(h.upper[5], min_clear + 0.24)
+    if not (closed < handoff < opened):
         raise PlanningError("Insufficient jaw travel for a continuous closing handoff")
     return opened, handoff, closed
 
 
-def _cartesian_curve(points, rotations, vertical_segment, parameters, tangent_scale):
-    """Quintic Hermite segments with shared velocity and acceleration at joins.
-
-    The designated segment has identical XY endpoints and vertical tangents,
-    so its commanded Cartesian path is vertical for its entire length.
-    """
+def _cartesian_curve(points, rotations, linear_segment, parameters, tangent_scale):
+    """Quintic Hermite segments where linear_segment moves strictly along its chord."""
     lengths = np.maximum(np.linalg.norm(np.diff(points, axis=0), axis=1), 0.025)
     boundaries = np.r_[0., np.cumsum(lengths)] / lengths.sum()
     velocities = np.zeros_like(points)
     for i in range(1, len(points) - 1):
         velocities[i] = (points[i + 1] - points[i - 1]) / (boundaries[i + 1] - boundaries[i - 1])
-    direction = np.sign(points[vertical_segment + 1, 2] - points[vertical_segment, 2])
-    for i in (vertical_segment, vertical_segment + 1):
+    d_hat, _, _ = _line_frame(points[linear_segment], points[linear_segment + 1])
+    for i in (linear_segment, linear_segment + 1):
         if i not in (0, len(points) - 1):
-            velocities[i] = [0., 0., direction * lengths.sum() * tangent_scale]
+            velocities[i] = d_hat * (lengths.sum() * tangent_scale)
     positions, orientations = [], []
     for parameter in parameters:
         i = min(np.searchsorted(boundaries, parameter, side="right") - 1, len(points) - 2)
@@ -729,7 +662,6 @@ def _cartesian_curve(points, rotations, vertical_segment, parameters, tangent_sc
         change = v1 - v0
         p = (points[i] + v0 * u + (10 * remainder - 4 * change) * u**3
              + (-15 * remainder + 7 * change) * u**4 + (6 * remainder - 3 * change) * u**5)
-        # Smooth orientation interpolation; vertical segment rotations are equal.
         delta = np.empty(4)
         mujoco.mju_mat2Quat(delta, (rotations[i + 1] @ rotations[i].T).ravel())
         axis_angle = np.empty(3)
@@ -746,36 +678,29 @@ def _cartesian_curve(points, rotations, vertical_segment, parameters, tangent_sc
     return np.asarray(positions), orientations, boundaries
 
 
-def _optimizer_ik(points, rotations, vertical_segment, tangent, context, samples):
+def _optimizer_ik(points, rotations, linear_segment, tangent, context, samples):
     h = context.handles
     parameters = np.linspace(0, 1, samples)
     positions, matrices, boundaries = _cartesian_curve(
-        points, rotations, vertical_segment, parameters, tangent)
+        points, rotations, linear_segment, parameters, tangent)
     q = context.command.copy()
     trajectory = [q.copy()]
-    # Try for accurate seeds, but don't require execution-level accuracy before
-    # CasADi has had a chance to optimize. Approximate seeds are never executed.
     ik_config = replace(context.config, position_tolerance=0.0005, orientation_tolerance=0.1)
     for index, (position, rotation) in enumerate(zip(positions[1:], matrices[1:]), 1):
         if h.preview is not None:
             h.preview.poll()
         try:
-            q = solve_ik(position, rotation, q, h, ik_config, seed_limits=(0.005, 0.25))
+            q = solve_ik(position, rotation, q, h, ik_config, seed_limits=(0.006, 0.25))
         except PlanningError as exc:
             raise PlanningError(
                 f"IK seed sample {index}/{samples-1} (u={parameters[index]:.4f}) "
-                f"exceeds initialization bounds (5 mm, 0.25 rad): {exc}"
+                f"exceeds initialization bounds: {exc}"
             ) from exc
         trajectory.append(q.copy())
     return np.asarray(trajectory), boundaries
 
 
 def _closing_profile(opened, handoff, closed, config):
-    """Cosine velocity ramps meeting at peak speed with zero acceleration.
-
-    Their unequal distances permit a modest opening rather than requiring a
-    symmetric, very wide opening just to put peak velocity at the handoff.
-    """
     distance = min(opened - handoff, handoff - closed)
     peak = min(config.max_velocity,
                np.sqrt(4 * distance * config.max_acceleration / np.pi),
@@ -785,7 +710,6 @@ def _closing_profile(opened, handoff, closed, config):
 
 
 def _joint_spline_basis(count, parameters):
-    """Clamped cubic interpolation basis and its first three derivatives."""
     spacing = 1. / (count - 1)
     identity = np.eye(count)
     system = np.diag(np.full(count, 4.)) + np.diag(np.ones(count - 1), 1) + np.diag(np.ones(count - 1), -1)
@@ -831,11 +755,6 @@ class SmoothJointPath:
 
 
 def _casadi_site_kinematics(h, ca):
-    """Symbolic FK for this model's hinge chain, derived from the compiled MJCF.
-
-    Collision geometry stays in MuJoCo. Verify the symbolic transform before
-    using it for constraints, so model/reference-frame mismatches fail clearly.
-    """
     m = h.model
     chain = []
     body = int(m.site_bodyid[h.site])
@@ -845,10 +764,12 @@ def _casadi_site_kinematics(h, ca):
     q = ca.MX.sym("arm", 5)
     rotation, position = ca.DM.eye(3), ca.DM.zeros(3)
     dof_to_index = {int(address): i for i, address in enumerate(h.qadr[:5])}
+
     def constant_rotation(quaternion):
         matrix = np.empty(9)
         mujoco.mju_quat2Mat(matrix, quaternion)
         return ca.DM(matrix.reshape(3, 3))
+
     for body in reversed(chain):
         position = position + rotation @ ca.DM(m.body_pos[body])
         rotation = rotation @ constant_rotation(m.body_quat[body])
@@ -868,8 +789,6 @@ def _casadi_site_kinematics(h, ca):
     position = position + rotation @ ca.DM(m.site_pos[h.site])
     rotation = rotation @ constant_rotation(m.site_quat[h.site])
     fk = ca.Function("so101_site_fk", [q], [position, rotation])
-    # mj_step's derived transforms can precede its final integration. Recompute
-    # on planning_data before comparing FK at the current generalized positions.
     check = h.planning_data
     check.qpos[:] = h.data.qpos
     mujoco.mj_forward(m, check)
@@ -880,13 +799,7 @@ def _casadi_site_kinematics(h, ca):
     return fk
 
 
-def _smooth_optimizer_path(seed, points, rotations, vertical_segment, tangent, context, offset_index=None):
-    """Fit joint spline with Cartesian constraints using CasADi + IPOPT.
-
-    IK provides an initial guess only. The final path is a C2 joint spline,
-    rather than a piecewise-linear sequence of tolerance-limited IK solutions.
-    Constraints are collocated; the existing dense MuJoCo checks still apply.
-    """
+def _smooth_optimizer_path(seed, points, rotations, linear_segment, tangent, context):
     try:
         import casadi as ca
     except ImportError as exc:
@@ -896,42 +809,34 @@ def _smooth_optimizer_path(seed, points, rotations, vertical_segment, tangent, c
     count = 33
     grid = np.linspace(0, 1, len(seed))
     initial = np.column_stack([np.interp(np.linspace(0, 1, count), grid, seed[:, j]) for j in range(5)])
-    # Include every vertical boundary explicitly in the collocation set.
-    _, _, boundaries = _cartesian_curve(points, rotations, vertical_segment, [0., 1.], tangent)
+    _, _, boundaries = _cartesian_curve(points, rotations, linear_segment, [0., 1.], tangent)
     parameters = np.unique(np.r_[np.linspace(0, 1, 129), boundaries])
-    targets, target_rotations, _ = _cartesian_curve(points, rotations, vertical_segment, parameters, tangent)
+    targets, target_rotations, _ = _cartesian_curve(points, rotations, linear_segment, parameters, tangent)
+    p0 = points[linear_segment]
+    _, n1, n2 = _line_frame(points[linear_segment], points[linear_segment + 1])
     basis, first, second, third = _joint_spline_basis(count, parameters)
     opt = ca.Opti()
     knots = opt.variable(count, 5)
     curve = ca.DM(basis) @ knots
     opt.subject_to(knots[0, :].T == seed[0, :5])
-    # Pin the actual starting configuration, but let the solver repair the
-    # approximate endpoint seed. The target pose, not its seed joints, is fixed.
     final_position, final_rotation = fk(knots[-1, :].T)
-    opt.subject_to(opt.bounded(-0.0005, final_position-ca.DM(points[-1]), 0.0005))
-    opt.subject_to(ca.sumsqr(final_rotation-ca.DM(rotations[-1])) <= 0.025)
+    opt.subject_to(opt.bounded(-0.0008, final_position - ca.DM(points[-1]), 0.0008))
+    opt.subject_to(ca.sumsqr(final_rotation - ca.DM(rotations[-1])) <= 0.03)
     cost = (ca.sumsqr(ca.DM(first) @ knots) + 0.005*ca.sumsqr(ca.DM(second) @ knots)
             + 0.00001*ca.sumsqr(ca.DM(third) @ knots)
-            + 0.1*ca.sumsqr(knots-ca.DM(initial))) / len(parameters)
+            + 0.1*ca.sumsqr(knots - ca.DM(initial))) / len(parameters)
     for i, u in enumerate(parameters):
         arm = curve[i, :].T
         opt.subject_to(opt.bounded(ca.DM(h.lower[:5]), arm, ca.DM(h.upper[:5])))
         position, rotation = fk(arm)
-        error = position-ca.DM(targets[i])
-        opt.subject_to(opt.bounded(-0.0015, error, 0.0015))
-        cost += 0.05*ca.sumsqr(rotation-ca.DM(target_rotations[i])) / len(parameters)
-        if boundaries[vertical_segment] <= u <= boundaries[vertical_segment + 1]:
-            lateral = position[:2] - ca.DM(points[vertical_segment, :2])
-            opt.subject_to(opt.bounded(-0.00075, lateral, 0.00075))
-            opt.subject_to(ca.sumsqr(rotation-ca.DM(target_rotations[i])) <= 0.025)
-                # Hold the jaw heading at the wrong and the corrected pregrasp (0.5 deg).
-        if offset_index is not None and np.any(np.isclose(u, boundaries[offset_index:offset_index + 2], rtol=0, atol=1e-9)):
-            jaw_axis, goal = rotation[:, 2], target_rotations[i][:, 2]
-            cross = goal[0] * jaw_axis[1] - goal[1] * jaw_axis[0]
-            dot = goal[0] * jaw_axis[0] + goal[1] * jaw_axis[1]
-            limit = np.tan(np.deg2rad(0.5))
-            opt.subject_to(cross <= limit * dot)
-            opt.subject_to(-cross <= limit * dot)
+        error = position - ca.DM(targets[i])
+        opt.subject_to(opt.bounded(-0.002, error, 0.002))
+        cost += 0.05*ca.sumsqr(rotation - ca.DM(target_rotations[i])) / len(parameters)
+        if boundaries[linear_segment] <= u <= boundaries[linear_segment + 1]:
+            rel = position - ca.DM(p0)
+            opt.subject_to(opt.bounded(-0.0012, ca.dot(ca.DM(n1), rel), 0.0012))
+            opt.subject_to(opt.bounded(-0.0012, ca.dot(ca.DM(n2), rel), 0.0012))
+            opt.subject_to(ca.sumsqr(rotation - ca.DM(target_rotations[i])) <= 0.03)
     opt.minimize(cost)
     opt.set_initial(knots, initial)
     opt.solver("ipopt", {"expand": True, "print_time": False},
@@ -948,8 +853,7 @@ def _smooth_optimizer_path(seed, points, rotations, vertical_segment, tangent, c
     return SmoothJointPath(all_knots)
 
 
-def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None, offset_index=None):
-    """Retiming includes all six joints and the closure tail in sampled limits."""
+def _optimizer_timed_path(path, context, boundaries, linear_segment, jaw=None, offset_index=None):
     config = context.config
     duration = path.minimum_duration(config)
     if jaw is not None:
@@ -967,9 +871,8 @@ def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None,
         if jaw is not None:
             time = clock * duration
             close_start = duration - closing_before
-            # Finish opening before descent and before the closing ramp begins.
-            vertical_start = np.interp(boundaries[vertical_segment], parameter, time)
-            opening_duration = min(close_start, vertical_start) * 0.8
+            linear_start_t = np.interp(boundaries[linear_segment], parameter, time)
+            opening_duration = min(close_start, linear_start_t) * 0.8
             if opening_duration < 0.15:
                 duration *= 1.5
                 continue
@@ -998,9 +901,8 @@ def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None,
                     f"optimizer needs {len(combined)} steps ({len(combined)/FPS:.1f}s); "
                     f"only {context.max_steps-context.steps} remain"
                 )
-            vertical_end = int(np.searchsorted(parameter, boundaries[vertical_segment + 1]))
-            return OptimizerPlan(trajectory, vertical_end, tail, peak if jaw is not None else 0., parameter=parameter)
-        # Jaw peak must also slow down when time scaling is needed.
+            linear_end = int(np.searchsorted(parameter, boundaries[linear_segment + 1]))
+            return OptimizerPlan(trajectory, linear_end, tail, peak if jaw is not None else 0., parameter=parameter)
         duration *= max(1.1, 1.05 * ratio)
         if jaw is not None:
             peak /= max(1.1, 1.05 * ratio)
@@ -1010,30 +912,23 @@ def _optimizer_timed_path(path, context, boundaries, vertical_segment, jaw=None,
     raise PlanningError("optimizer could not satisfy sampled motion limits")
 
 
-def optimizer(points, rotations, vertical_segment, context, carrying=False, jaw=None, offset_index=None):
-    """Optimize the Cartesian guides, then fit and retime a constrained joint spline.
-
-    Vertical endpoints/tangents and endpoint orientations are fixed. Only free
-    waypoints and the through-velocity of the vertical join are searched. This
-    uses a NumPy search for free-space guides followed by a CasADi/IPOPT
-    constrained joint-spline fit. The final path is checked with MuJoCo FK; physical
-    tracking is checked during execution rather than claimed to be exact.
-    """
+def optimizer(points, rotations, linear_segment, context, carrying=False, jaw=None, offset_index=None):
     h, config = context.handles, context.config
     print(f"[PLAN] optimizer {'transfer' if carrying else 'reach'}: searching Cartesian path", flush=True)
     reference = np.asarray(points, dtype=float)
     best, tangent = reference.copy(), 0.45
-    fixed = {0, len(points) - 1, vertical_segment, vertical_segment + 1}
+    fixed = {0, len(points) - 1, linear_segment, linear_segment + 1}
     if offset_index is not None:
-        fixed.add(offset_index)  # the search must not move the deliberate error
+        fixed.add(offset_index)
     free = [i for i in range(len(points)) if i not in fixed]
     rng = np.random.default_rng(0)
     seed_failures = []
+
     def objective(candidate, slope):
         try:
-            q, _ = _optimizer_ik(candidate, rotations, vertical_segment, slope, context, 33)
+            q, _ = _optimizer_ik(candidate, rotations, linear_segment, slope, context, 33)
             if jaw is not None:
-                q[1:, 5] = jaw[0]  # conservative collision screen at open width
+                q[1:, 5] = jaw[0]
             collision = _planning_collisions(q, h, carrying)
             difference = np.diff(q[:, :5], axis=0)
             return (np.sum(difference**2) + 5 * np.sum(np.diff(difference, axis=0)**2)
@@ -1042,8 +937,9 @@ def optimizer(points, rotations, vertical_segment, context, carrying=False, jaw=
             if not seed_failures:
                 seed_failures.append(str(exc))
             return float("inf")
+
     score = objective(best, tangent)
-    for iteration in range(config.optimizer_iterations):
+    for _ in range(config.optimizer_iterations):
         candidate = best.copy()
         slope = np.clip(tangent + rng.normal(0, 0.08), 0.15, 0.7)
         if free:
@@ -1056,49 +952,44 @@ def optimizer(points, rotations, vertical_segment, context, carrying=False, jaw=
     if not np.isfinite(score):
         detail = seed_failures[0] if seed_failures else "no finite initialization objective"
         raise PlanningError(f"optimizer found no usable IK initialization; first rejection: {detail}")
-    path, boundaries = _optimizer_ik(best, rotations, vertical_segment, tangent, context, 257)
-    smooth_path = _smooth_optimizer_path(path, best, rotations, vertical_segment, tangent, context, offset_index)
-    plan = _optimizer_timed_path(smooth_path, context, boundaries, vertical_segment, jaw, offset_index)
+    path, boundaries = _optimizer_ik(best, rotations, linear_segment, tangent, context, 257)
+    smooth_path = _smooth_optimizer_path(path, best, rotations, linear_segment, tangent, context)
+    plan = _optimizer_timed_path(smooth_path, context, boundaries, linear_segment, jaw, offset_index)
     if np.any(plan.trajectory < h.lower - 1e-7) or np.any(plan.trajectory > h.upper + 1e-7):
         raise PlanningError("optimizer trajectory exceeds joint limits")
     if _planning_collisions(plan.trajectory, h, carrying):
         raise PlanningError("optimizer timed path failed collision validation")
-    # Joint interpolation can deviate from Cartesian targets: reject, don't
-    # silently call a curved or overshooting descent 'vertical'.
     parameter = plan.parameter
-    plan.vertical_start = int(np.searchsorted(parameter, boundaries[vertical_segment]))
-    plan.vertical_xy = best[vertical_segment, :2].copy()
-    expected, _, _ = _cartesian_curve(best, rotations, vertical_segment, parameter, tangent)
+    plan.linear_start = int(np.searchsorted(parameter, boundaries[linear_segment]))
+    plan.line_origin = best[linear_segment].copy()
+    _, plan.line_n1, plan.line_n2 = _line_frame(best[linear_segment], best[linear_segment + 1])
+    expected, _, _ = _cartesian_curve(best, rotations, linear_segment, parameter, tangent)
     for q, target, u in zip(plan.trajectory, expected, parameter):
         d = h.planning_data
         d.qpos[:] = h.data.qpos
         d.qpos[h.qadr] = q
         mujoco.mj_forward(h.model, d)
         actual = d.site_xpos[h.site]
-        if np.linalg.norm(actual - target) > 0.003:
-            raise PlanningError("optimizer Cartesian path error exceeds 3 mm")
-        if boundaries[vertical_segment] <= u <= boundaries[vertical_segment + 1]:
-            if np.linalg.norm(actual[:2] - best[vertical_segment, :2]) > 0.002:
-                raise PlanningError("optimizer vertical segment deviates laterally by over 2 mm")
+        if np.linalg.norm(actual - target) > 0.004:
+            raise PlanningError("optimizer Cartesian path error exceeds 4 mm")
+        if boundaries[linear_segment] <= u <= boundaries[linear_segment + 1]:
+            rel = actual - plan.line_origin
+            if np.hypot(np.dot(plan.line_n1, rel), np.dot(plan.line_n2, rel)) > 0.0025:
+                raise PlanningError("optimizer linear segment deviates laterally by over 2.5 mm")
     print(f"[PLAN] optimizer frames={len(plan.trajectory)} "
           f"closing_peak={plan.closing_speed:.3f} rad/s", flush=True)
     return plan
 
 
-def _settled_cube_grasp(context):
-    """Require opposing jaw forces, settled fingers, and a closing preload.
-
-    Contact alone is not proof of a grasp. The subsequent vertical test lift
-    remains the final check that the cube is actually held.
-    """
+def _settled_tape_grasp(context):
     h = context.handles
     forces = {body: 0.0 for body in h.finger_bodies}
     wrench = np.zeros(6)
     for index, contact in enumerate(h.data.contact):
         a, b = (int(h.model.geom_bodyid[g]) for g in (contact.geom1, contact.geom2))
-        if a == h.cube and b in forces:
+        if a == h.tape and b in forces:
             finger = b
-        elif b == h.cube and a in forces:
+        elif b == h.tape and a in forces:
             finger = a
         else:
             continue
@@ -1112,12 +1003,6 @@ def _settled_cube_grasp(context):
 
 
 def grip_in_motion(plan, context):
-    """Continue the closing ramp, handing off early when both jaws settle.
-
-    Retain the current position target on handoff: its closing preload supplies
-    pressure throughout transfer. Do not jump to the fully closed target.
-    With contact_grasp disabled, execute the original full tail and settling hold.
-    """
     if plan.closure_tail is None:
         raise ValueError("A reach plan with a closing tail is required")
     h = context.handles
@@ -1125,66 +1010,68 @@ def grip_in_motion(plan, context):
     d.qpos[:] = h.data.qpos
     d.qpos[h.qadr] = plan.trajectory[-1]
     mujoco.mj_forward(h.model, d)
-    if np.linalg.norm(h.data.site_xpos[h.site] - d.site_xpos[h.site]) > 0.004:
+    if np.linalg.norm(h.data.site_xpos[h.site] - d.site_xpos[h.site]) > 0.005:
         raise PlanningError("Arm has not reached the grasp pose at closing handoff")
-    validate_joint_trajectory(np.vstack((context.command, plan.closure_tail)), h, allow_cube=True)
+    validate_joint_trajectory(np.vstack((context.command, plan.closure_tail)), h, allow_tape=True)
     stable_steps = 0
     for q in plan.closure_tail:
-        step_and_record(q, context, allow_cube=True)
+        step_and_record(q, context, allow_tape=True)
         if context.config.contact_grasp:
-            stable_steps = stable_steps + 1 if _settled_cube_grasp(context) else 0
+            stable_steps = stable_steps + 1 if _settled_tape_grasp(context) else 0
             if stable_steps >= 4:
                 print("[GRASP] Stable jaw contact; starting transfer with closing pressure held", flush=True)
                 return
-    # Preserve the original behavior if contact detection never becomes stable.
     for _ in range(round(0.2 * FPS)):
-        step_and_record(context.command, context, allow_cube=True)
+        step_and_record(context.command, context, allow_tape=True)
 
 
 def _optimizer_step(q, index, plan, context, carrying=False):
-    """Reject physical lateral drift instead of silently accepting it as vertical."""
-    step_and_record(q, context, allow_cube=carrying)
-    if plan.vertical_start <= index <= plan.vertical_end:
-        actual_xy = context.handles.data.site_xpos[context.handles.site, :2]
-        if np.linalg.norm(actual_xy - plan.vertical_xy) > 0.004:
-            raise PlanningError("Physical vertical tracking drift exceeds 4 mm")
+    step_and_record(q, context, allow_tape=carrying)
+    if plan.linear_start <= index <= plan.linear_end:
+        rel = context.handles.data.site_xpos[context.handles.site] - plan.line_origin
+        if np.hypot(np.dot(plan.line_n1, rel), np.dot(plan.line_n2, rel)) > 0.005:
+            raise PlanningError("Physical linear tracking drift exceeds 5 mm")
 
 
 def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800, error_demo=False):
     discard_episode(dataset)
     obs, _ = h.venv.reset(seed=seed)
-    # Error demos start recording only once the arm is already misaligned.
     context = EpisodeContext(h, config, obs, h.data.qpos[h.qadr].copy(),
                              None if error_demo else dataset, max_steps)
     if error_demo:
-        error_type, yaw_error, x_error, y_error = sample_45_errors(seed)
+        error_type, roll_error, x_error, y_error = sample_45_errors(seed)
     else:
         error_type = ""
-        yaw_error, x_error, y_error = sample_pregrasp_errors(h, seed)
-    errors = {"yaw_error_deg": yaw_error, "x_error_m": x_error, "y_error_m": y_error,
+        roll_error, x_error, y_error = sample_pregrasp_errors(seed)
+    errors = {"yaw_error_deg": roll_error, "x_error_m": x_error, "y_error_m": y_error,
               "error_demo": error_demo, "error_type": error_type}
     try:
         for _ in range(10):
             step_and_record(context.command, context)
         scene = read_scene_state(h)
         context.stage = "optimizer_reach"
-        approach_pos, approach_rotation = get_stage_target("approach", scene, config)
+
+        # Open jaws in planning context before screening forward-angled rim grasps
+        approach_pos, approach_rotation = _approach_pose(scene, config, pitch=0.45, roll=0.0)
         approach_q = solve_ik(approach_pos, approach_rotation, context.command, h, config)
         selection = EpisodeContext(h, config, context.obs, approach_q.copy())
-        # Select at the old known-safe opening, then size the executed opening.
         action = model_joints_to_env_action(selection.command, h)
         action[5] = config.open_gripper
         selection.command = env_action_to_model_joints(action, h)
-        rotation = choose_grasp(scene, selection)
-        jaw = _jaw_openings(scene, rotation, context)
-        pre, _ = get_stage_target("pregrasp", scene, config)
-        grasp, _ = get_stage_target("descend", scene, config)
-        wrong_pos = scene["cube_pos"] + [x_error, y_error, 0.045]
-        c, s = np.cos(np.deg2rad(yaw_error)), np.sin(np.deg2rad(yaw_error))
-        wrong_rotation = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]]) @ rotation
+
+        pre, grasp, rotation, pitch, roll = choose_grasp(scene, selection)
+        approach_pos, approach_rotation = _approach_pose(scene, config, pitch=pitch, roll=roll)
+        jaw = _jaw_openings(grasp, rotation, context)
+
+        # Misaligned waypoint sits behind pregrasp (never directly on top of the roll)
+        wrong_pos = pre - 0.015 * rotation[:, 0] + np.array([x_error, y_error, 0.010])
+        wrong_rotation = radial_approach_rotation(
+            grasp, pitch=pitch, roll=roll + np.deg2rad(roll_error)
+        )
+
         if error_demo:
             context.stage = "error_setup"
-            _move_to_error_pose(wrong_pos, wrong_rotation, jaw[0], scene, context)
+            _move_to_error_pose(wrong_pos, wrong_rotation, jaw[0], scene, context, pitch, roll)
             context.dataset, context.steps = dataset, 0
             context.stage = "optimizer_reach"
             start_pos, start_rotation = _commanded_pose(context)
@@ -1196,48 +1083,58 @@ def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800, error_d
             rotations = [scene["gripper_rotation"], approach_rotation, wrong_rotation,
                          rotation, rotation]
             plan = optimizer(points, rotations, 3, context, jaw=jaw, offset_index=2)
+
         for index, q in enumerate(plan.trajectory[1:], 1):
             _optimizer_step(q, index, plan, context)
-            if np.linalg.norm(h.data.xpos[h.cube] - scene["cube_pos"]) > 0.005:
-                raise PlanningError("Cube moved before optimizer closing handoff")
+            if np.linalg.norm(h.data.xpos[h.tape] - scene["tape_pos"]) > 0.008:
+                raise PlanningError("Tape roll moved before optimizer closing handoff")
+
         context.stage = "optimizer_grip"
         grip_in_motion(plan, context)
         before = read_scene_state(h)
+
         context.stage = "optimizer_transfer"
         start = before["gripper_pos"].copy()
-        lifted = start + [0, 0, 0.035]
+        lifted = start + np.array([0.0, 0.0, 0.045])
         high = start.copy()
         high[2] = config.transfer_height
-        over, over_rotation = get_stage_target("transfer", before, config)
-        lower, lower_rotation = get_stage_target("lower", before, config)
+        over, over_rotation = _tray_pose("transfer", before, config, roll=roll)
+        lower, lower_rotation = _tray_pose("lower", before, config, roll=roll)
         points = np.array([start, lifted, high, over, lower])
-        rotations = [before["gripper_rotation"], before["gripper_rotation"],
-                     transfer_rotation(high), over_rotation, lower_rotation]
+        rotations = [
+            before["gripper_rotation"],
+            before["gripper_rotation"],
+            radial_approach_rotation(high, pitch=0.40, roll=roll),
+            over_rotation,
+            lower_rotation,
+        ]
         plan = optimizer(points, rotations, 0, context, carrying=True)
         checked = False
         for index, q in enumerate(plan.trajectory[1:], 1):
             _optimizer_step(q, index, plan, context, carrying=True)
-            if not checked and index >= plan.vertical_end:
+            if not checked and index >= plan.linear_end:
                 if not check_grasp(before, read_scene_state(h)):
-                    raise PlanningError("Cube failed optimizer vertical test lift")
+                    raise PlanningError("Tape roll failed optimizer vertical test lift")
                 checked = True
-                if error_demo:  # recovery demos end here, once the lift is verified
+                if error_demo:
                     context.stage = "lifted"
                     return EpisodeResult(True, seed, context.steps, context.stage, **errors)
-            if checked and h.data.xpos[h.cube, 2] < 0.035:
-                raise PlanningError("Cube dropped during optimizer transfer")
+            if checked and h.data.xpos[h.tape, 2] < 0.055:
+                raise PlanningError("Tape roll dropped during optimizer transfer")
+
         context.stage = "release"
-        # Reopen only to the same cube-sized aperture, not the old wide setting.
         release = context.command.copy()
         release[5] = jaw[0]
-        execute_trajectory(generate_joint_trajectory(context.command, release, config), context, allow_cube=True)
+        execute_trajectory(generate_joint_trajectory(context.command, release, config), context, allow_tape=True)
+
         context.stage = "retreat"
-        _move_to(*get_stage_target("retreat", read_scene_state(h), config), context, allow_cube=True)
+        _move_to(*_tray_pose("retreat", read_scene_state(h), config, roll=roll), context, allow_tape=True)
+
         context.stage = "validate"
-        for _ in range(20):
+        for _ in range(25):
             step_and_record(context.command, context)
-            if not check_placement(h):
-                raise PlanningError("Cube is not resting fully inside the box")
+        if not check_placement(h):
+            raise PlanningError("Tape roll is not resting inside the cardboard tray")
         return EpisodeResult(True, seed, context.steps, context.stage, **errors)
     except PlanningError as exc:
         discard_episode(dataset)
@@ -1248,7 +1145,6 @@ def run_optimizer_episode(h, config, seed, dataset=None, max_steps=1800, error_d
 
 
 def save_successful_episode(dataset, result: EpisodeResult):
-    """Commit only a validated episode; encode cameras sequentially for portability."""
     if not result.success:
         raise ValueError("Refusing to save an unsuccessful episode")
     if dataset is not None:
@@ -1256,7 +1152,6 @@ def save_successful_episode(dataset, result: EpisodeResult):
 
 
 def collect_demonstrations(h, config, args, dataset=None) -> list[EpisodeResult]:
-    """Try consecutive reset seeds, retaining successes and accounting for failures."""
     results = []
     successes = 0
     try:
@@ -1274,7 +1169,6 @@ def collect_demonstrations(h, config, args, dataset=None) -> list[EpisodeResult]
             if successes >= args.episodes:
                 break
     finally:
-        # Preserve completed attempt information even if interrupted later.
         if args.report is not None:
             report = {
                 "task": TASK_DESCRIPTION,
@@ -1291,12 +1185,12 @@ def collect_demonstrations(h, config, args, dataset=None) -> list[EpisodeResult]
             }
             args.report.parent.mkdir(parents=True, exist_ok=True)
             args.report.write_text(json.dumps(report, indent=2) + "\n")
-    print(f"[SUMMARY] successes={successes} attempts={len(results)} "
-          f"rate={successes / len(results):.1%}", flush=True)
+    rate = successes / len(results) if results else 0.0
+    print(f"[SUMMARY] successes={successes} attempts={len(results)} rate={rate:.1%}", flush=True)
     return results
 
+
 def collect_custom_seeds(h, config, args, dataset=None) -> list[EpisodeResult]:
-    """Run the expert on CUSTOM_SEEDS, saving every successful episode."""
     results = []
     successes = 0
     try:
@@ -1340,45 +1234,29 @@ def parse_args(argv=None):
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
+    parser.add_argument("--xml", default="SO101/so101_tape.xml", help="Path to local MuJoCo scene XML")
     parser.add_argument("--optimizer-iterations", type=int, default=160)
     parser.add_argument("--max-jerk", type=float, default=8.0, help="Optimized motion limit, rad/s³")
-    parser.add_argument("--full-grip-close", action="store_true",
-                        help="optimizer: use the previous full closure instead of contact-based handoff")
-    parser.add_argument("--repo-id", default="local/so101_expert")
+    parser.add_argument("--full-grip-close", action="store_true")
+    parser.add_argument("--repo-id", default="local/so101_tape_expert")
     parser.add_argument("--root", type=Path, help="New dataset directory; must not exist")
-    parser.add_argument("--episodes", type=int, default=20, help="Number of successful demos requested")
-    parser.add_argument("--seed", type=int, default=1000,
-                        help="First reset seed; incremented for every attempt")
-    parser.add_argument("--max-attempts", type=int, help="Default: three times --episodes")
+    parser.add_argument("--episodes", type=int, default=20)
+    parser.add_argument("--seed", type=int, default=1000)
+    parser.add_argument("--max-attempts", type=int)
     parser.add_argument("--max-steps", type=int, default=1800)
-    parser.add_argument("--error-demo", choices=("true", "false"), default="false",
-                        help="Record recovery demos: start misaligned above the cube, end after the lift")
-    parser.add_argument("--no-record", action="store_true",
-                        help="Run physics and cameras without writing a dataset")
-    parser.add_argument("--preview", action="store_true",
-                        help="Show live front-camera frames; ESC/window close stops collection")
-    parser.add_argument("--report", type=Path, help="JSON attempt report; defaults inside recorded dataset")
-    parser.add_argument("--max-velocity", type=float, default=0.8, help="Joint command limit, rad/s")
-    parser.add_argument("--max-acceleration", type=float, default=1.6, help="Joint command limit, rad/s²")
-    parser.add_argument("--custom", choices=("true", "false"), default="false",
-                        help="Run on the hardcoded CUSTOM_SEEDS list instead of consecutive seeds")
+    parser.add_argument("--error-demo", choices=("true", "false"), default="false")
+    parser.add_argument("--no-record", action="store_true")
+    parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--max-velocity", type=float, default=0.8)
+    parser.add_argument("--max-acceleration", type=float, default=1.6)
+    parser.add_argument("--custom", choices=("true", "false"), default="false")
     args = parser.parse_args(argv)
     args.error_demo = args.error_demo == "true"
     args.custom = args.custom == "true"
     if args.custom and not CUSTOM_SEEDS:
         parser.error("CUSTOM_SEEDS is empty")
     args.max_attempts = args.max_attempts if args.max_attempts is not None else 3 * args.episodes
-    if min(args.episodes, args.max_attempts, args.max_steps) <= 0:
-        parser.error("Episode, attempt, and step counts must be positive")
-    if (not np.isfinite(args.max_velocity) or not np.isfinite(args.max_acceleration)
-            or min(args.max_velocity, args.max_acceleration) <= 0):
-        parser.error("Motion limits must be finite and positive")
-    if args.optimizer_iterations < 1 or not np.isfinite(args.max_jerk) or args.max_jerk <= 0:
-        parser.error("Optimizer iterations and jerk limit must be positive and finite")
-    if args.seed < 0:
-        parser.error("Seed must be nonnegative")
-    if not args.repo_id.split("/")[-1] or args.repo_id.split("/")[-1] in (".", ".."):
-        parser.error("repo-id must end in a dataset name")
     if not args.no_record:
         default_root = Path(__file__).resolve().parents[1] / "datasets" / args.repo_id.split("/")[-1]
         args.root = (args.root or default_root).expanduser().resolve()
@@ -1399,11 +1277,9 @@ def main(argv=None) -> int:
                           contact_grasp=not args.full_grip_close)
     venv, dataset, preview = None, None, None
     try:
-        # Establish SDL's desktop window before MuJoCo creates/makes current its
-        # offscreen EGL context. Both libraries otherwise share GL driver state.
         if args.preview:
             preview = LivePreview()
-        venv = create_environment()
+        venv = create_environment(args.xml)
         obs, _ = venv.reset(seed=args.seed)
         h = inspect_environment(venv)
         if preview is not None:
@@ -1412,7 +1288,7 @@ def main(argv=None) -> int:
         if not args.no_record:
             args.root.parent.mkdir(parents=True, exist_ok=True)
             dataset = build_dataset(args.repo_id, args.root)
-        print(f"[START] task=red_cube fps={FPS} recording={dataset is not None}", flush=True)
+        print(f"[START] task=tape_roll fps={FPS} recording={dataset is not None}", flush=True)
         if args.custom:
             results = collect_custom_seeds(h, config, args, dataset)
             return 0 if all(r.success for r in results) else 2
