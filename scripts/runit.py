@@ -1,3 +1,16 @@
+#!/usr/bin/env python
+"""Evaluate trained LeRobot policies (ACT / Diffusion) on SO-101 tabletop pick-and-place.
+
+Rolls out a local checkpoint or Hugging Face Hub model across stratified seed splits
+(`trained`, `expert_fail`, and `unseen`) derived from `expert_report.json`. Supports
+ACT temporal ensembling and Diffusion DDIM sampling, records side-by-side front/wrist
+MP4 rollouts, and incrementally writes per-episode metrics to `results.json`.
+
+Usage:
+    python scripts/runit.py --policy-path DRT506/act1 --dataset-repo DRT506/dataset_ep200
+    python scripts/runit.py --policy-path outputs/train/act_so101 --num-seeds 74 --num-trained 0
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -14,7 +27,7 @@ import torch
 from huggingface_hub import hf_hub_download
 
 from lerobot.configs.policies import PreTrainedConfig
-from lerobot.policies.factory import get_policy_class, make_pre_post_processors
+from lerobot.policies.factory import get_policy_class
 from lerobot.policies.factory import make_pre_post_processors
 
 from solve_path import check_placement, create_environment, inspect_environment

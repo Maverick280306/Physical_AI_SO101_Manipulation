@@ -1,17 +1,16 @@
 #!/usr/bin/env python
-"""Generate physically executed red-cube pick/place demonstrations for ACT.
+"""Generate physically executed SO-101 pick-and-place demonstrations for LeRobot ACT.
 
-    python scripts/solve_path.py --no-record --episodes 1 --seed 1000
-    python scripts/solve_path.py --no-record --episodes 1 --preview
+Synthesizes collision-free trajectories using privileged MuJoCo state, CasADi/IPOPT
+cubic joint-spline optimization, and jerk-bounded kinodynamic retiming, then executes
+them through the public `venv.step()` interface at 30 FPS. Only policy-visible
+observations (6-DoF joint positions + `front`/`wrist` RGB frames) are recorded via the
+`teleop_collect.py` dataset schema; failed or non-settling attempts are discarded.
+
+Usage:
+    python scripts/solve_path.py --no-record --episodes 1 --preview --seed 1000
     python scripts/solve_path.py --repo-id local/so101_expert --episodes 20
     python scripts/solve_path.py --repo-id local/so101_recovery --episodes 50 --error-demo true
-
-Run in the same LeRobot environment as teleop_collect.py. Existing datasets are
-never overwritten. Failed starts are reported and discarded, not saved as demos.
-
-The expert uses privileged MuJoCo state; recorded observations contain only the
-same joint state and two RGB cameras as teleop_collect.py. No live state is
-teleported by the planner. Arm calculations use radians and world-frame metres.
 """
 
 from __future__ import annotations

@@ -1,57 +1,67 @@
 #!/usr/bin/env python
-"""Teleoperate the SO-101 tabletop MuJoCo env and record a LeRobotDataset of demos.
+"""Shared LeRobot dataset schema, environment helpers, and legacy standalone teleop.
 
-Live control (default): opens a pygame window showing the front camera feed.
-Keyboard mapping (hold/tap, deltas applied per-step in degrees, gripper in 0-100):
+CURRENT ROLE (Helper module for `solve_path.py`):
+    `solve_path.py` imports constants (`ACTION`, `FPS`, `JOINTS`, `OBS_STR`) and
+    helper functions (`action_to_values`, `build_dataset`, `build_dataset_frame`,
+    `make_env`, `obs_to_values`) from this file so that automated trajectory-optimizer
+    demonstrations share the exact same environment, camera shapes, feature schema,
+    and dataset serialization format as manual teleoperation.
 
-    q / a   shoulder_pan   -/+
-    w / s   shoulder_lift  -/+
-    e / d   elbow_flex     -/+
-    r / f   wrist_flex     -/+
-    t / g   wrist_roll     -/+
-    y / h   gripper close/open
-    SPACE   end episode as SUCCESS and save it
-    x       discard current episode (no save), reset
-    ESC     quit and finalize the dataset
+LEGACY / REDUNDANT ROLE (Standalone CLI script):
+    Originally written to record expert demos via keyboard control (`run_live`) or
+    a sinusoidal smoke test (`run_scripted`). When invoked by `solve_path.py`, all
+    standalone execution routines, CLI parsing, and teleop-specific constants in this
+    file are unused/redundant (retained below without modification).
 
-Self-test mode (--scripted N): skips human input, drives the arm with a fixed
-sinusoidal joint sweep for N episodes. Used to validate the env -> dataset ->
-training pipeline mechanically before any real teleoperation session.
-
-Usage:
+Original Standalone Usage:
     python teleop_collect.py --repo-id local/so101_pick_place --episodes 10
     python teleop_collect.py --repo-id local/so101_smoketest --scripted 2
 """
 
-import argparse
+import argparse  # REDUNDANT for solve_path.py: only used by standalone main()
 import os
-import time
 from pathlib import Path
 
 import numpy as np
 
+# Set headless EGL backend before importing MuJoCo/LeRobot (also set in solve_path.py)
 os.environ.setdefault("MUJOCO_GL", "egl")
+
+# The below settings are for specific laptops, incase preview mode fails on yours
 # os.environ.setdefault("SDL_VIDEODRIVER", "x11")
 # os.environ.setdefault("SDL_RENDER_DRIVER", "software")
 # os.environ.setdefault("SDL_FRAMEBUFFER_ACCELERATION", "0")
 
+# Re-exported and imported directly by `solve_path.py`
 from lerobot.envs.factory import make_env  # noqa: E402
 from lerobot.datasets.lerobot_dataset import LeRobotDataset  # noqa: E402
 from lerobot.utils.feature_utils import (  # noqa: E402
-    OBS_STR,
-    ACTION,
+    OBS_STR,           # Imported by solve_path.py for observation frame keys
+    ACTION,            # Imported by solve_path.py for action frame keys
     hw_to_dataset_features,
-    build_dataset_frame,
+    build_dataset_frame,  # Imported by solve_path.py to pack frames for LeRobotDataset
     combine_feature_dicts,
 )
 
+# ACTIVE: Imported by `solve_path.py` to map joint names and enforce action/observation order
 JOINTS = ("shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex", "wrist_roll", "gripper")
+
+# REDUNDANT for solve_path.py: initial joint pose used only by standalone `run_scripted` and `run_live`
 HOME = np.array([0.0, -60.0, 60.0, 35.0, 0.0, 30.0], dtype=np.float32)
+
+# REDUNDANT for solve_path.py: keyboard step increment used only by standalone `run_live`
 STEP_DEG = 2.0  # per-key-press delta; gripper uses the same units (0-100 range)
+
+# ACTIVE: Imported by `solve_path.py` for dataset creation, trajectory sampling, and preview pacing
 FPS = 30
+
+# REDUNDANT for solve_path.py: standalone task label; `solve_path.py` defines its own `TASK_DESCRIPTION`
 TASK_DESCRIPTION = "Put all four cubes in the green box."
 
 
+# ACTIVE: Imported by `solve_path.py` (`main`) to initialize the LeRobotDataset with
+# matching 480x640 RGB camera features (`front`, `wrist`) and 6-DoF state/action schemas.
 def build_dataset(repo_id: str, root: Path) -> LeRobotDataset:
     obs_hw = {f"{j}.pos": float for j in JOINTS}
     obs_hw["front"] = (480, 640, 3)
@@ -73,6 +83,8 @@ def build_dataset(repo_id: str, root: Path) -> LeRobotDataset:
     )
 
 
+# ACTIVE: Imported by `solve_path.py` (`step_and_record`) to unpack batched MuJoCo
+# observations (`agent_pos` and `front`/`wrist` RGB frames) into a flat feature dict.
 def obs_to_values(obs) -> dict:
     """Flatten the env's batched obs dict (n_envs=1) into named scalars + frames."""
     pos = np.asarray(obs["agent_pos"])[0]
@@ -82,10 +94,14 @@ def obs_to_values(obs) -> dict:
     return values
 
 
+# ACTIVE: Imported by `solve_path.py` (`step_and_record`) to map a 6-element action
+# array into `{joint_name}.pos` entries matching `build_dataset`.
 def action_to_values(action: np.ndarray) -> dict:
     return {f"{j}.pos": float(action[i]) for i, j in enumerate(JOINTS)}
 
 
+# REDUNDANT for solve_path.py: standalone sinusoidal pipeline smoke-test loop.
+# `solve_path.py` replaces this with `run_optimizer_episode` / `collect_demonstrations`.
 def run_scripted(venv, dataset, episodes: int, max_steps: int):
     """Deterministic joint sweep, no human input. Validates the full write path."""
     for ep in range(episodes):
@@ -112,6 +128,8 @@ def run_scripted(venv, dataset, episodes: int, max_steps: int):
         print(f"[scripted] episode {ep + 1}/{episodes} saved ({step + 1} steps)")
 
 
+# REDUNDANT for solve_path.py: interactive pygame keyboard teleoperation loop.
+# `solve_path.py` replaces human key control with CasADi/IK trajectory planning and `LivePreview`.
 def run_live(venv, dataset, episodes: int, max_steps: int):
     import pygame
 
@@ -187,6 +205,8 @@ def run_live(venv, dataset, episodes: int, max_steps: int):
     return saved
 
 
+# REDUNDANT for solve_path.py: standalone CLI entrypoint.
+# `solve_path.py` has its own `parse_args()` and `main()` entrypoint.
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--repo-id", required=True, help="e.g. local/so101_pick_place")
@@ -216,5 +236,6 @@ def main():
         print(f"Dataset written to: {root}")
 
 
+# REDUNDANT for solve_path.py: only triggers when `teleop_collect.py` is executed directly.
 if __name__ == "__main__":
     main()
