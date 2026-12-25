@@ -22,7 +22,15 @@ Policies are evaluated with `scripts/runit.py` (`max_steps=700`, 30 FPS) across 
 <!-- Replace the placeholders below by dragging and dropping 2–4 MP4 clips directly into the GitHub web editor -->
 | ACT — Unseen Seed (e.g., `unseen_seed12428.mp4`) | Diffusion — Expert-Fail Recovery (e.g., `expert_fail_seed3014.mp4`) |
 | :---: | :---: |
-| *(https://github.com/user-attachments/assets/6c894319-a861-4c4d-a62f-4412e934e373)* | *(https://github.com/user-attachments/assets/e8c11dbb-a16f-4f4a-be0c-79f33c09beae)* |
+| 
+
+https://github.com/user-attachments/assets/7d9c58a6-7276-4430-9c39-17a50238c93f
+
+ | 
+
+https://github.com/user-attachments/assets/df0448d2-bc3e-4c39-a199-cc722958825e
+
+ |
 
 ---
 
