@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Generate physically executed SO-101 pick-and-place demonstrations for LeRobot ACT.
+"""Generate physically executed SO-101 pick-and-place demonstrations for LeRobot policies.
 
 Synthesizes collision-free trajectories using privileged MuJoCo state, CasADi/IPOPT
 cubic joint-spline optimization, and jerk-bounded kinodynamic retiming, then executes
@@ -33,7 +33,7 @@ from teleop_collect import (
 )
 
 TASK_DESCRIPTION = "Pick up the red cube and place it in the green box."
-CUSTOM_SEEDS = [1061, 2002, 2008, 3004, 3057, 3072, 3081, 3136, 3069, 5856, 25729, 31024, 32817, 42268, 46092, 95010, 99720]  # replace with your seeds
+CUSTOM_SEEDS = [1061, 2002, 2008, 3004, 3057, 3072, 3081, 3136, 3069, 5856, 25729, 31024, 32817, 42268, 46092, 95010, 99720]  # seeds run by --custom true; edit as needed
 
 
 @dataclass(frozen=True)
@@ -520,6 +520,8 @@ def sample_demo_errors(seed: int):
     1-3 cm, both with probability density rising linearly towards the maximum.
     The other error is uniform: yaw within +/-20 degrees for "position",
     offset of 0-2.5 cm for "yaw". "both" makes both errors large.
+
+    Not currently called: `--error-demo` uses `sample_45_errors`.
     """
     rng = np.random.default_rng([seed, 2])
     kind = ("yaw", "position", "both")[rng.integers(3)]
@@ -537,14 +539,13 @@ def sample_demo_errors(seed: int):
     return kind, float(yaw), float(x), float(y)
 
 def sample_45_errors(seed: int):
-    """Seeded starting error for a recovery demo: (type, yaw degrees, x, y metres).
+    """Seeded large-yaw starting error for a recovery demo: (type, yaw degrees, x, y metres).
 
-    Every demo gets both a yaw error and a horizontal offset (any direction).
-    The type, chosen with equal probability, says which of them is large:
-    a large yaw is 10-30 degrees (either direction) and a large offset is
-    1-3 cm, both with probability density rising linearly towards the maximum.
-    The other error is uniform: yaw within +/-20 degrees for "position",
-    offset of 0-2.5 cm for "yaw". "both" makes both errors large.
+    This is the sampler used by `--error-demo`. The type is "yaw" or "both", with
+    equal probability. Yaw is always large: 30-44 degrees (either direction).
+    For "both" the horizontal offset is large too (1-3 cm); for "yaw" it is
+    uniform between 0 and 2.5 cm. Large errors have probability density rising
+    linearly towards the maximum. The offset can point in any direction.
     """
     rng = np.random.default_rng([seed, 2])
     kind = ("yaw", "both")[rng.integers(2)]
@@ -923,7 +924,7 @@ def _smooth_optimizer_path(seed, points, rotations, vertical_segment, tangent, c
             lateral = position[:2] - ca.DM(points[vertical_segment, :2])
             opt.subject_to(opt.bounded(-0.00075, lateral, 0.00075))
             opt.subject_to(ca.sumsqr(rotation-ca.DM(target_rotations[i])) <= 0.025)
-                # Hold the jaw heading at the wrong and the corrected pregrasp (0.5 deg).
+        # Hold the jaw heading at the wrong and the corrected pregrasp (0.5 deg).
         if offset_index is not None and np.any(np.isclose(u, boundaries[offset_index:offset_index + 2], rtol=0, atol=1e-9)):
             jaw_axis, goal = rotation[:, 2], target_rotations[i][:, 2]
             cross = goal[0] * jaw_axis[1] - goal[1] * jaw_axis[0]

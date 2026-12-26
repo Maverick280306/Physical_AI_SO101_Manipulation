@@ -63,10 +63,11 @@ def pick_seeds(report_path: Path, total: int, n_trained: int, sample_seed: int) 
             + [(s, "unseen") for s in sorted(unseen)])
 
 def load_policy(path: str, coeff: float, device: str):
-    """Load a trained ACT policy and its pre/postprocessors onto `device`.
+    """Load a trained ACT or Diffusion policy and its pre/postprocessors onto `device`.
 
-    Enables temporal ensembling with weight `coeff`, which makes the policy
-    predict a new action chunk every step. `path` is a local folder or a Hub
+    For ACT, enables temporal ensembling with weight `coeff`, which makes the
+    policy predict a new action chunk every step. For Diffusion, switches to
+    DDIM sampling with 15 inference steps. `path` is a local folder or a Hub
     repo id. Returns (policy, preprocessor, postprocessor).
     """
     cfg = PreTrainedConfig.from_pretrained(path)
@@ -175,7 +176,7 @@ def main(argv: list[str] | None = None) -> Path:
     ones, then prints success counts per group. `argv` defaults to the command
     line. Returns the output folder.
     """
-    p = argparse.ArgumentParser(description="Evaluate a trained ACT policy and save a video of every episode.")
+    p = argparse.ArgumentParser(description="Evaluate a trained ACT or Diffusion policy and save a video of every episode.")
     p.add_argument("--policy-path", help="Local folder containing safetensors file or Hugging Face Hub repo id")
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--ensemble-coeff", type=float, default=0.01, help="Temporal ensembling coefficient")
