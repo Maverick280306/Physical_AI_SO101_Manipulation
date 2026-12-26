@@ -22,7 +22,6 @@ Policies are evaluated with `scripts/runit.py` (`max_steps=700`, 30 FPS) across 
 - `scripts/solve_path.py`: Privileged MuJoCo expert controller (Cartesian search + CasADi/IPOPT spline optimizer), recovery demo generator (`--error-demo`), live preview, and dataset collector.
 - `scripts/teleop_collect.py`: Shared LeRobot dataset schema, observation/action mappers, and environment helpers imported by `solve_path.py` (retains legacy standalone keyboard teleop).
 - `scripts/runit.py`: Stratified policy evaluation script supporting both ACT (temporal ensembling) and Diffusion Policy (DDIM), side-by-side MP4 recording, and incremental `results.json` logging.
-- `tests/test_solve_path.py`: Unit tests covering coordinate transforms, IK, kinodynamic limits, dataset recording, and CLI flags.
 
 ---
 
