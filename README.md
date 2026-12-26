@@ -28,7 +28,7 @@ Diffusion's 75 unseen seeds are those 74 plus 1 other seed outside its training 
 
 The `newD_200` expert report was merged from three collection runs over consecutive seeds and originally listed only successes. Its 37 failed seeds were recovered from the gaps in each run's seed range, matching each run's recorded attempt count, and are marked `inferred_from_seed_gap`.
 
-The `group` field in the evaluation logs records how `runit.py` drew each seed, using an expert report that differs from the training set (Diffusion Policy's came from `dataset_ep200`). The logs are left as recorded; the table applies the training status above, which moves 16 seeds from `expert_fail` to Trained, 4 from `trained` to Expert Fail, and 1 from `trained` to Unseen. ACT's seeds were drawn from the successes-only version of `newD_200`, so rerunning with the updated report draws a different set.
+The `group` field in the evaluation logs records how `runit.py` drew each seed, using an expert report that differs from the training set (Diffusion Policy's came from `dataset_ep200`). The logs are left as recorded; the table applies the training status above, which moves 16 seeds from `expert_fail` to Trained, 4 from `trained` to Expert Fail, and 1 from `trained` to Unseen. ACT's seeds were drawn from the successes-only version of `newD_200`, kept as [`newD_200_eval.json`](results/expert_reports/newD_200_eval.json).
 
 ## Rollout Previews
 
@@ -41,6 +41,15 @@ https://github.com/user-attachments/assets/7d9c58a6-7276-4430-9c39-17a50238c93f
 **Diffusion Policy, trained seed 3014** (the overlay reads `expert_fail` from the evaluation draw, but this seed is in the training set)
 
 https://github.com/user-attachments/assets/df0448d2-bc3e-4c39-a199-cc722958825e
+
+## Models and Data
+
+| Hugging Face repo | Type | Contents |
+| :--- | :--- | :--- |
+| [`DRT506/recovery_act`](https://huggingface.co/DRT506/recovery_act) | Model | ACT policy evaluated above |
+| [`DRT506/diffusion48`](https://huggingface.co/DRT506/diffusion48) | Model | Diffusion Policy evaluated above |
+| [`DRT506/recoveryD_250`](https://huggingface.co/datasets/DRT506/recoveryD_250) | Dataset | 300 episodes (ACT, final stage) |
+| [`DRT506/final-dataset`](https://huggingface.co/datasets/DRT506/final-dataset) | Dataset | 360 episodes (Diffusion Policy) |
 
 ## Repository Structure
 
@@ -145,6 +154,8 @@ The merged dataset has no `expert_report.json`; keep the source reports to know 
 
 ### Training
 
+To train on the published datasets, skip collection and merging: pass `--dataset.repo_id=DRT506/recoveryD_250` (ACT) or `DRT506/final-dataset` (Diffusion Policy) and drop `--dataset.root` from the commands below. To train on your own data:
+
 ```bash
 # ACT
 lerobot-train \
@@ -170,23 +181,25 @@ The reported checkpoints were trained as follows:
 
 ### Evaluation
 
-`scripts/runit.py` evaluates a local checkpoint or a Hugging Face Hub model. It uses its own single-red-cube placement check, since the Hub environment's built-in metric requires all four cubes. Pass `--expert-report` to choose the report that seeds are drawn from.
+`scripts/runit.py` evaluates a local checkpoint or a Hugging Face Hub model. It uses its own single-red-cube placement check, since the Hub environment's built-in metric requires all four cubes.
+
+These commands draw the same 125 seeds per policy as the logs in `results/`. Individual rollouts can differ slightly between runs and machines.
 
 ```bash
 # ACT (temporal ensembling)
 python scripts/runit.py \
-  --policy-path outputs/act/checkpoints/last/pretrained_model \
-  --expert-report datasets/so101_expert/expert_report.json \
-  --num-seeds 125 --num-trained 20 --max-steps 700
+  --policy-path DRT506/recovery_act \
+  --expert-report results/expert_reports/newD_200_eval.json \
+  --max-steps 700
 
 # Diffusion Policy (DDIM, 15 inference steps, selected automatically)
 python scripts/runit.py \
-  --policy-path outputs/diffusion/checkpoints/last/pretrained_model \
-  --expert-report datasets/so101_expert/expert_report.json \
-  --num-seeds 125 --num-trained 20 --max-steps 700
+  --policy-path DRT506/diffusion48 \
+  --expert-report results/expert_reports/dataset_ep200.json \
+  --max-steps 700
 ```
 
-Videos and `results.json` are written to `outputs/eval/<timestamp>/`.
+To evaluate your own checkpoint, pass its `pretrained_model` folder as `--policy-path` and your dataset's `expert_report.json` as `--expert-report`. Videos and `results.json` are written to `outputs/eval/<timestamp>/`.
 
 ---
 
@@ -195,3 +208,9 @@ Videos and `results.json` are written to `outputs/eval/<timestamp>/`.
 ```bash
 python -B -m unittest discover -s tests -v
 ```
+
+---
+
+## License
+
+[Apache-2.0](LICENSE)
