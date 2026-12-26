@@ -1,0 +1,2857 @@
+{
+  "task": "Pick up the red cube and place it in the green box.",
+  "config": {
+    "position_tolerance": 0.0015,
+    "orientation_tolerance": 0.07,
+    "max_velocity": 0.8,
+    "max_acceleration": 1.6,
+    "approach_height": 0.08,
+    "transfer_height": 0.11,
+    "grasp_offset": -0.003,
+    "open_gripper": 60.0,
+    "closed_gripper": 0.0,
+    "optimizer_iterations": 160,
+    "max_jerk": 8.0,
+    "contact_grasp": true
+  },
+  "mujoco_version": "3.17.0",
+  "recording": true,
+  "merged_from": [
+    {
+      "repo_id": "DRT506/dataset1",
+      "seed_start": 1050,
+      "requested_episodes": 20,
+      "motion_method": "optimizer2",
+      "successes": 20,
+      "attempts": 23,
+      "episode_index_start": 0,
+      "episode_index_end": 19
+    },
+    {
+      "repo_id": "DRT506/dataset_ep30",
+      "seed_start": 2000,
+      "requested_episodes": 30,
+      "motion_method": "optimizer",
+      "successes": 30,
+      "attempts": 37,
+      "episode_index_start": 20,
+      "episode_index_end": 49
+    },
+    {
+      "repo_id": "DRT506/dataset_ep150",
+      "seed_start": 3000,
+      "requested_episodes": 150,
+      "motion_method": "optimizer",
+      "successes": 150,
+      "attempts": 171,
+      "episode_index_start": 50,
+      "episode_index_end": 199
+    }
+  ],
+  "requested_episodes": 200,
+  "successes": 200,
+  "attempts": 231,
+  "failures_by_stage": {
+    "optimizer2_transfer": 1,
+    "optimizer2_reach": 1,
+    "validate": 14,
+    "optimizer_reach": 11,
+    "optimizer_transfer": 4
+  },
+  "results": [
+    {
+      "episode_index": 0,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1050,
+      "steps": 476,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 1,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1051,
+      "steps": 457,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 2,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1052,
+      "steps": 435,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 3,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1053,
+      "steps": 513,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 4,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1054,
+      "steps": 447,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 5,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1055,
+      "steps": 479,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 6,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1056,
+      "steps": 484,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 7,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1057,
+      "steps": 462,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 8,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1058,
+      "steps": 473,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 9,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1059,
+      "steps": 455,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset1",
+      "success": false,
+      "seed": 1060,
+      "steps": 372,
+      "stage": "optimizer2_transfer",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset1",
+      "success": false,
+      "seed": 1061,
+      "steps": 10,
+      "stage": "optimizer2_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 10,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1062,
+      "steps": 580,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 11,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1063,
+      "steps": 468,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 12,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1064,
+      "steps": 443,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 13,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1065,
+      "steps": 471,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 14,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1066,
+      "steps": 441,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 15,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1067,
+      "steps": 508,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 16,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1068,
+      "steps": 456,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 17,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1069,
+      "steps": 449,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset1",
+      "success": false,
+      "seed": 1070,
+      "steps": 493,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 18,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1071,
+      "steps": 420,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 19,
+      "source": "DRT506/dataset1",
+      "success": true,
+      "seed": 1072,
+      "steps": 418,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 20,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2000,
+      "steps": 423,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 21,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2001,
+      "steps": 458,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep30",
+      "success": false,
+      "seed": 2002,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 22,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2003,
+      "steps": 470,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 23,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2004,
+      "steps": 464,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 24,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2005,
+      "steps": 476,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 25,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2006,
+      "steps": 525,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 26,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2007,
+      "steps": 465,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep30",
+      "success": false,
+      "seed": 2008,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 27,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2009,
+      "steps": 440,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 28,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2010,
+      "steps": 447,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 29,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2011,
+      "steps": 421,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 30,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2012,
+      "steps": 424,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep30",
+      "success": false,
+      "seed": 2013,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep30",
+      "success": false,
+      "seed": 2014,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 31,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2015,
+      "steps": 413,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 32,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2016,
+      "steps": 508,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 33,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2017,
+      "steps": 464,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep30",
+      "success": false,
+      "seed": 2018,
+      "steps": 476,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 34,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2019,
+      "steps": 410,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 35,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2020,
+      "steps": 498,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 36,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2021,
+      "steps": 496,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 37,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2022,
+      "steps": 466,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 38,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2023,
+      "steps": 522,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 39,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2024,
+      "steps": 421,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 40,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2025,
+      "steps": 443,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep30",
+      "success": false,
+      "seed": 2026,
+      "steps": 424,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 41,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2027,
+      "steps": 444,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 42,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2028,
+      "steps": 443,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 43,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2029,
+      "steps": 460,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 44,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2030,
+      "steps": 467,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 45,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2031,
+      "steps": 476,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 46,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2032,
+      "steps": 450,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 47,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2033,
+      "steps": 454,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 48,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2034,
+      "steps": 448,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep30",
+      "success": false,
+      "seed": 2035,
+      "steps": 395,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 49,
+      "source": "DRT506/dataset_ep30",
+      "success": true,
+      "seed": 2036,
+      "steps": 535,
+      "stage": "validate",
+      "training_status": {
+        "act": "unseen",
+        "diffusion": "unseen"
+      }
+    },
+    {
+      "episode_index": 50,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3000,
+      "steps": 478,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 51,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3001,
+      "steps": 526,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 52,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3002,
+      "steps": 508,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3003,
+      "steps": 488,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3004,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3005,
+      "steps": 428,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 53,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3006,
+      "steps": 443,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 54,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3007,
+      "steps": 431,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 55,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3008,
+      "steps": 472,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 56,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3009,
+      "steps": 474,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3010,
+      "steps": 380,
+      "stage": "optimizer_transfer",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 57,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3011,
+      "steps": 475,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 58,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3012,
+      "steps": 465,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3013,
+      "steps": 434,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3014,
+      "steps": 398,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 59,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3015,
+      "steps": 449,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 60,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3016,
+      "steps": 496,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 61,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3017,
+      "steps": 482,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 62,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3018,
+      "steps": 438,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 63,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3019,
+      "steps": 476,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 64,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3020,
+      "steps": 454,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 65,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3021,
+      "steps": 443,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3022,
+      "steps": 412,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 66,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3023,
+      "steps": 450,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3024,
+      "steps": 296,
+      "stage": "optimizer_transfer",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 67,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3025,
+      "steps": 479,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 68,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3026,
+      "steps": 479,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 69,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3027,
+      "steps": 449,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 70,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3028,
+      "steps": 463,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3029,
+      "steps": 432,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 71,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3030,
+      "steps": 486,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 72,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3031,
+      "steps": 461,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 73,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3032,
+      "steps": 420,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 74,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3033,
+      "steps": 481,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 75,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3034,
+      "steps": 476,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 76,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3035,
+      "steps": 497,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 77,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3036,
+      "steps": 515,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 78,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3037,
+      "steps": 493,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 79,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3038,
+      "steps": 505,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 80,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3039,
+      "steps": 460,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 81,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3040,
+      "steps": 456,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 82,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3041,
+      "steps": 471,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 83,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3042,
+      "steps": 445,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 84,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3043,
+      "steps": 411,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 85,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3044,
+      "steps": 439,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 86,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3045,
+      "steps": 480,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 87,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3046,
+      "steps": 458,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 88,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3047,
+      "steps": 527,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 89,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3048,
+      "steps": 449,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 90,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3049,
+      "steps": 463,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 91,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3050,
+      "steps": 418,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 92,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3051,
+      "steps": 445,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 93,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3052,
+      "steps": 455,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 94,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3053,
+      "steps": 410,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3054,
+      "steps": 425,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 95,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3055,
+      "steps": 514,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 96,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3056,
+      "steps": 450,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3057,
+      "steps": 397,
+      "stage": "optimizer_transfer",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 97,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3058,
+      "steps": 453,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 98,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3059,
+      "steps": 457,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 99,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3060,
+      "steps": 464,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 100,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3061,
+      "steps": 451,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 101,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3062,
+      "steps": 441,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 102,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3063,
+      "steps": 483,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 103,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3064,
+      "steps": 472,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 104,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3065,
+      "steps": 436,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3066,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 105,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3067,
+      "steps": 487,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 106,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3068,
+      "steps": 409,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 107,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3069,
+      "steps": 505,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 108,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3070,
+      "steps": 434,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 109,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3071,
+      "steps": 449,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3072,
+      "steps": 485,
+      "stage": "optimizer_transfer",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 110,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3073,
+      "steps": 552,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 111,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3074,
+      "steps": 468,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 112,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3075,
+      "steps": 438,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3076,
+      "steps": 426,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 113,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3077,
+      "steps": 492,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 114,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3078,
+      "steps": 459,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 115,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3079,
+      "steps": 448,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 116,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3080,
+      "steps": 435,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3081,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 117,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3082,
+      "steps": 475,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 118,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3083,
+      "steps": 475,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 119,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3084,
+      "steps": 424,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 120,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3085,
+      "steps": 440,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 121,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3086,
+      "steps": 462,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3087,
+      "steps": 445,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 122,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3088,
+      "steps": 436,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 123,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3089,
+      "steps": 437,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 124,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3090,
+      "steps": 430,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 125,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3091,
+      "steps": 421,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3092,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 126,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3093,
+      "steps": 500,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 127,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3094,
+      "steps": 443,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 128,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3095,
+      "steps": 453,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 129,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3096,
+      "steps": 437,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 130,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3097,
+      "steps": 485,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 131,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3098,
+      "steps": 511,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 132,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3099,
+      "steps": 508,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 133,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3100,
+      "steps": 475,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 134,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3101,
+      "steps": 419,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 135,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3102,
+      "steps": 438,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 136,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3103,
+      "steps": 472,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 137,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3104,
+      "steps": 467,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 138,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3105,
+      "steps": 427,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 139,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3106,
+      "steps": 428,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 140,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3107,
+      "steps": 474,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 141,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3108,
+      "steps": 421,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 142,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3109,
+      "steps": 443,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 143,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3110,
+      "steps": 486,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 144,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3111,
+      "steps": 447,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 145,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3112,
+      "steps": 466,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 146,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3113,
+      "steps": 454,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 147,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3114,
+      "steps": 478,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 148,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3115,
+      "steps": 458,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 149,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3116,
+      "steps": 441,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 150,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3117,
+      "steps": 449,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 151,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3118,
+      "steps": 441,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 152,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3119,
+      "steps": 468,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 153,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3120,
+      "steps": 452,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 154,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3121,
+      "steps": 445,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 155,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3122,
+      "steps": 450,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 156,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3123,
+      "steps": 469,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 157,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3124,
+      "steps": 449,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 158,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3125,
+      "steps": 436,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 159,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3126,
+      "steps": 422,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 160,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3127,
+      "steps": 457,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 161,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3128,
+      "steps": 468,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 162,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3129,
+      "steps": 427,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3130,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3131,
+      "steps": 416,
+      "stage": "validate",
+      "training_status": {
+        "act": "mixed: expert_fail+seen",
+        "diffusion": "mixed: expert_fail+seen"
+      }
+    },
+    {
+      "episode_index": 163,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3132,
+      "steps": 429,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 164,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3133,
+      "steps": 444,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 165,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3134,
+      "steps": 400,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 166,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3135,
+      "steps": 451,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3136,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 167,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3137,
+      "steps": 502,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 168,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3138,
+      "steps": 480,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": null,
+      "source": "DRT506/dataset_ep150",
+      "success": false,
+      "seed": 3139,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 169,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3140,
+      "steps": 479,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 170,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3141,
+      "steps": 452,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 171,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3142,
+      "steps": 528,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 172,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3143,
+      "steps": 476,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 173,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3144,
+      "steps": 417,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 174,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3145,
+      "steps": 435,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 175,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3146,
+      "steps": 477,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 176,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3147,
+      "steps": 411,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 177,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3148,
+      "steps": 439,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 178,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3149,
+      "steps": 443,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 179,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3150,
+      "steps": 468,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 180,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3151,
+      "steps": 455,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 181,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3152,
+      "steps": 455,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 182,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3153,
+      "steps": 484,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 183,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3154,
+      "steps": 459,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 184,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3155,
+      "steps": 420,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 185,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3156,
+      "steps": 444,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 186,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3157,
+      "steps": 415,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 187,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3158,
+      "steps": 456,
+      "stage": "validate",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "episode_index": 188,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3159,
+      "steps": 429,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 189,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3160,
+      "steps": 438,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 190,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3161,
+      "steps": 437,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 191,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3162,
+      "steps": 483,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 192,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3163,
+      "steps": 505,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 193,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3164,
+      "steps": 491,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 194,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3165,
+      "steps": 438,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 195,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3166,
+      "steps": 401,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 196,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3167,
+      "steps": 460,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 197,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3168,
+      "steps": 508,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 198,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3169,
+      "steps": 449,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    },
+    {
+      "episode_index": 199,
+      "source": "DRT506/dataset_ep150",
+      "success": true,
+      "seed": 3170,
+      "steps": 479,
+      "stage": "validate",
+      "training_status": {
+        "act": "seen",
+        "diffusion": "seen"
+      }
+    }
+  ],
+  "status_legend": {
+    "seen": "in this policy's training data as a standard demonstration",
+    "recovery": "in this policy's training data as a recovery demonstration",
+    "expert_fail": "the expert failed on the seed in at least one run and it is not in training data",
+    "mixed: expert_fail+seen": "the expert failed in this report, but another run of the seed is in training data",
+    "mixed: seen+recovery": "in training data as both a standard and a recovery demonstration",
+    "unseen": "not in this policy's training data, with no recorded expert failure"
+  },
+  "status_counts": {
+    "act": {
+      "seen": 177,
+      "expert_fail": 37,
+      "mixed: expert_fail+seen": 16,
+      "unseen": 1
+    },
+    "diffusion": {
+      "seen": 177,
+      "expert_fail": 37,
+      "mixed: expert_fail+seen": 16,
+      "unseen": 1
+    }
+  }
+}

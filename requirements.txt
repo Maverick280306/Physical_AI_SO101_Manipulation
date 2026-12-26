@@ -1,0 +1,7 @@
+# Tested with Python 3.12
+lerobot[training,dataset,diffusion]==0.6.1
+mujoco==3.17.0
+casadi==3.8.2
+numpy==2.2.6
+opencv-python-headless==4.13.0.92
+pygame==2.6.1

@@ -1,0 +1,889 @@
+{
+  "task": "Pick up the red cube and place it in the green box.",
+  "config": {
+    "position_tolerance": 0.0015,
+    "orientation_tolerance": 0.07,
+    "max_velocity": 0.8,
+    "max_acceleration": 1.6,
+    "approach_height": 0.08,
+    "transfer_height": 0.11,
+    "grasp_offset": -0.003,
+    "open_gripper": 60.0,
+    "closed_gripper": 0.0,
+    "optimizer_iterations": 160,
+    "max_jerk": 8.0,
+    "contact_grasp": true
+  },
+  "mujoco_version": "3.17.0",
+  "seed_start": 20000,
+  "requested_episodes": 50,
+  "recording": true,
+  "error_demo": true,
+  "successes": 50,
+  "attempts": 56,
+  "failures_by_stage": {
+    "optimizer_transfer": 4,
+    "optimizer_reach": 1,
+    "error_setup": 1
+  },
+  "results": [
+    {
+      "success": true,
+      "seed": 20000,
+      "steps": 153,
+      "stage": "lifted",
+      "yaw_error_deg": 9.911750604658131,
+      "x_error_m": 0.00930449058970166,
+      "y_error_m": 0.008425213069624906,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20001,
+      "steps": 198,
+      "stage": "lifted",
+      "yaw_error_deg": 28.817015527820594,
+      "x_error_m": -0.014421915448383234,
+      "y_error_m": 0.01277917007229704,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": false,
+      "seed": 20002,
+      "steps": 122,
+      "stage": "optimizer_transfer",
+      "yaw_error_deg": -20.628269455203743,
+      "x_error_m": 0.0055016201169322725,
+      "y_error_m": -0.017363512859465576,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "success": false,
+      "seed": 20003,
+      "steps": 135,
+      "stage": "optimizer_transfer",
+      "yaw_error_deg": 24.47324657413159,
+      "x_error_m": 0.005302205247002474,
+      "y_error_m": 0.00535695297269626,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20004,
+      "steps": 160,
+      "stage": "lifted",
+      "yaw_error_deg": -22.751229675540742,
+      "x_error_m": 0.008755672838696374,
+      "y_error_m": -0.028013180467200284,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20005,
+      "steps": 194,
+      "stage": "lifted",
+      "yaw_error_deg": 18.106469086404758,
+      "x_error_m": -0.018346668391447527,
+      "y_error_m": -0.010879780759209106,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20006,
+      "steps": 206,
+      "stage": "lifted",
+      "yaw_error_deg": 24.836097909914656,
+      "x_error_m": -0.01928574399536284,
+      "y_error_m": -0.014958144797109855,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": false,
+      "seed": 20007,
+      "steps": 132,
+      "stage": "optimizer_transfer",
+      "yaw_error_deg": 13.938628340546197,
+      "x_error_m": 0.019328519438181417,
+      "y_error_m": 0.0205477377447068,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20008,
+      "steps": 190,
+      "stage": "lifted",
+      "yaw_error_deg": -28.063833863397168,
+      "x_error_m": 0.008946192707005505,
+      "y_error_m": 0.007111904507309597,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20009,
+      "steps": 153,
+      "stage": "lifted",
+      "yaw_error_deg": 0.44870009374605857,
+      "x_error_m": -0.016085777523481747,
+      "y_error_m": 0.002184095363684755,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20010,
+      "steps": 183,
+      "stage": "lifted",
+      "yaw_error_deg": -23.84967342829212,
+      "x_error_m": 0.002792117026921164,
+      "y_error_m": -0.002001316138262947,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20011,
+      "steps": 186,
+      "stage": "lifted",
+      "yaw_error_deg": 22.83305936594001,
+      "x_error_m": -0.022633504755794825,
+      "y_error_m": 0.00044318006819480895,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20012,
+      "steps": 162,
+      "stage": "lifted",
+      "yaw_error_deg": -8.468816268576544,
+      "x_error_m": 0.028926480413477555,
+      "y_error_m": 0.007437037524676728,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20013,
+      "steps": 196,
+      "stage": "lifted",
+      "yaw_error_deg": 27.064829161121608,
+      "x_error_m": -0.014588373991161214,
+      "y_error_m": -0.0002893912195081362,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20014,
+      "steps": 177,
+      "stage": "lifted",
+      "yaw_error_deg": -5.049255702925279,
+      "x_error_m": 0.013849494591995663,
+      "y_error_m": -0.026073447457990846,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20015,
+      "steps": 173,
+      "stage": "lifted",
+      "yaw_error_deg": -15.175646696940909,
+      "x_error_m": -0.007603039100179511,
+      "y_error_m": 0.01263876242583352,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20016,
+      "steps": 168,
+      "stage": "lifted",
+      "yaw_error_deg": -20.226524210178987,
+      "x_error_m": -0.002269179645927434,
+      "y_error_m": -0.0010979567942263667,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20017,
+      "steps": 189,
+      "stage": "lifted",
+      "yaw_error_deg": 28.00371620885828,
+      "x_error_m": 0.02034778571820779,
+      "y_error_m": 0.007098198665095105,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20018,
+      "steps": 204,
+      "stage": "lifted",
+      "yaw_error_deg": -26.865694246389648,
+      "x_error_m": -0.02224625788813484,
+      "y_error_m": -0.0002394377644053218,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20019,
+      "steps": 166,
+      "stage": "lifted",
+      "yaw_error_deg": -17.03439832187241,
+      "x_error_m": 0.028193746366064937,
+      "y_error_m": -0.009686397238727077,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20020,
+      "steps": 150,
+      "stage": "lifted",
+      "yaw_error_deg": -9.843865538536356,
+      "x_error_m": -0.019971310764491407,
+      "y_error_m": 0.0003547530274649922,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20021,
+      "steps": 185,
+      "stage": "lifted",
+      "yaw_error_deg": -23.600282169205364,
+      "x_error_m": 0.015803872402811763,
+      "y_error_m": -0.014416155473464426,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20022,
+      "steps": 208,
+      "stage": "lifted",
+      "yaw_error_deg": -28.188708807449903,
+      "x_error_m": -0.011594424467581885,
+      "y_error_m": 0.020377604014357887,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20023,
+      "steps": 169,
+      "stage": "lifted",
+      "yaw_error_deg": -20.664899041648972,
+      "x_error_m": 4.28648388701117e-05,
+      "y_error_m": -0.0001825452753033948,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20024,
+      "steps": 172,
+      "stage": "lifted",
+      "yaw_error_deg": -17.72856360644142,
+      "x_error_m": -0.0035792951348817513,
+      "y_error_m": -0.029198901382214586,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20025,
+      "steps": 187,
+      "stage": "lifted",
+      "yaw_error_deg": 23.296276228181185,
+      "x_error_m": 0.02200296849551839,
+      "y_error_m": -0.00037509694302141855,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20026,
+      "steps": 219,
+      "stage": "lifted",
+      "yaw_error_deg": 28.279761238923484,
+      "x_error_m": -0.004965956448029889,
+      "y_error_m": 0.0034326093252703594,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20027,
+      "steps": 163,
+      "stage": "lifted",
+      "yaw_error_deg": 20.50820826933406,
+      "x_error_m": 0.014079064375353048,
+      "y_error_m": 0.015446971334764364,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20028,
+      "steps": 185,
+      "stage": "lifted",
+      "yaw_error_deg": 22.214864623828497,
+      "x_error_m": 0.0150418815879485,
+      "y_error_m": -0.0069317823244399715,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20029,
+      "steps": 193,
+      "stage": "lifted",
+      "yaw_error_deg": -26.623572280169036,
+      "x_error_m": 0.0195220292842352,
+      "y_error_m": -0.009146159826112665,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": false,
+      "seed": 20030,
+      "steps": 142,
+      "stage": "optimizer_transfer",
+      "yaw_error_deg": 15.294171486833136,
+      "x_error_m": -0.011040745141942499,
+      "y_error_m": -0.017038044946129503,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20031,
+      "steps": 194,
+      "stage": "lifted",
+      "yaw_error_deg": -28.878396185455614,
+      "x_error_m": 0.01358310024846064,
+      "y_error_m": 0.0049567817227300645,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20032,
+      "steps": 185,
+      "stage": "lifted",
+      "yaw_error_deg": -28.0730182348236,
+      "x_error_m": 0.016797037872570836,
+      "y_error_m": -0.021553969014963363,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": false,
+      "seed": 20033,
+      "steps": 10,
+      "stage": "optimizer_reach",
+      "yaw_error_deg": -25.620556827204556,
+      "x_error_m": 0.01176714610733072,
+      "y_error_m": -0.026054073572218967,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20034,
+      "steps": 173,
+      "stage": "lifted",
+      "yaw_error_deg": -28.424788188232565,
+      "x_error_m": -0.007555668556036599,
+      "y_error_m": -0.023200991966550073,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20035,
+      "steps": 189,
+      "stage": "lifted",
+      "yaw_error_deg": -27.27467278862771,
+      "x_error_m": 0.003007157689901692,
+      "y_error_m": -0.014697624380376622,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20036,
+      "steps": 165,
+      "stage": "lifted",
+      "yaw_error_deg": -17.09264220672156,
+      "x_error_m": -0.026437713386008733,
+      "y_error_m": 0.009317771497555563,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20037,
+      "steps": 185,
+      "stage": "lifted",
+      "yaw_error_deg": -29.91595611170764,
+      "x_error_m": -0.009227412044956074,
+      "y_error_m": -0.015155993362251742,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20038,
+      "steps": 182,
+      "stage": "lifted",
+      "yaw_error_deg": -22.02339909835706,
+      "x_error_m": -0.019054549879627854,
+      "y_error_m": -0.006182034450500543,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20039,
+      "steps": 187,
+      "stage": "lifted",
+      "yaw_error_deg": 29.082022913904556,
+      "x_error_m": -0.008949584263751583,
+      "y_error_m": 0.022022980140660908,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20040,
+      "steps": 175,
+      "stage": "lifted",
+      "yaw_error_deg": 16.293826269348486,
+      "x_error_m": 0.01715043545724924,
+      "y_error_m": -0.02226541860139842,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20041,
+      "steps": 161,
+      "stage": "lifted",
+      "yaw_error_deg": 7.948284135388967,
+      "x_error_m": -0.024958693824172103,
+      "y_error_m": -0.015115959689801107,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20042,
+      "steps": 201,
+      "stage": "lifted",
+      "yaw_error_deg": 27.76319332378346,
+      "x_error_m": -0.018787751210013928,
+      "y_error_m": 0.00511476376770183,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20043,
+      "steps": 179,
+      "stage": "lifted",
+      "yaw_error_deg": -17.341860155031014,
+      "x_error_m": 0.017225963236911643,
+      "y_error_m": 0.004863938205526654,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20044,
+      "steps": 150,
+      "stage": "lifted",
+      "yaw_error_deg": 2.4013116057470008,
+      "x_error_m": -0.023657459659244283,
+      "y_error_m": -0.0009800902309503444,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20045,
+      "steps": 162,
+      "stage": "lifted",
+      "yaw_error_deg": -12.095604589312307,
+      "x_error_m": -0.005361745202892326,
+      "y_error_m": -0.02306902032197751,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20046,
+      "steps": 148,
+      "stage": "lifted",
+      "yaw_error_deg": 3.722894618983439,
+      "x_error_m": -0.006783307817105789,
+      "y_error_m": 0.018809530774723988,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20047,
+      "steps": 191,
+      "stage": "lifted",
+      "yaw_error_deg": -23.160503806450038,
+      "x_error_m": 0.01643921751718602,
+      "y_error_m": 0.0040159808168786105,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": false,
+      "seed": 20048,
+      "steps": 67,
+      "stage": "error_setup",
+      "yaw_error_deg": 19.270743802663738,
+      "x_error_m": 0.028829579016176495,
+      "y_error_m": 0.004445703367042894,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "expert_fail",
+        "diffusion": "expert_fail"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20049,
+      "steps": 209,
+      "stage": "lifted",
+      "yaw_error_deg": -28.745713648785312,
+      "x_error_m": -0.014766566742692631,
+      "y_error_m": 0.02092508123230998,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20050,
+      "steps": 172,
+      "stage": "lifted",
+      "yaw_error_deg": -4.322803071037251,
+      "x_error_m": -0.005662651504586549,
+      "y_error_m": 0.02058203638309788,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20051,
+      "steps": 187,
+      "stage": "lifted",
+      "yaw_error_deg": -17.249267877611462,
+      "x_error_m": -0.006014691823556392,
+      "y_error_m": 0.02325001630621572,
+      "error_demo": true,
+      "error_type": "both",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20052,
+      "steps": 186,
+      "stage": "lifted",
+      "yaw_error_deg": 17.41138338428138,
+      "x_error_m": -0.02696658475341514,
+      "y_error_m": -0.004005381522419258,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20053,
+      "steps": 159,
+      "stage": "lifted",
+      "yaw_error_deg": 0.7081152480068162,
+      "x_error_m": -0.022266992469533016,
+      "y_error_m": -0.008075501020113783,
+      "error_demo": true,
+      "error_type": "position",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20054,
+      "steps": 183,
+      "stage": "lifted",
+      "yaw_error_deg": 20.818208581648037,
+      "x_error_m": -0.002552377729223392,
+      "y_error_m": -0.009157205874978569,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    },
+    {
+      "success": true,
+      "seed": 20055,
+      "steps": 158,
+      "stage": "lifted",
+      "yaw_error_deg": -19.73898358409736,
+      "x_error_m": -0.0014703826340274116,
+      "y_error_m": -0.018962733924629462,
+      "error_demo": true,
+      "error_type": "yaw",
+      "training_status": {
+        "act": "recovery",
+        "diffusion": "recovery"
+      }
+    }
+  ],
+  "status_legend": {
+    "seen": "in this policy's training data as a standard demonstration",
+    "recovery": "in this policy's training data as a recovery demonstration",
+    "expert_fail": "the expert failed on the seed in at least one run and it is not in training data",
+    "mixed: expert_fail+seen": "the expert failed in this report, but another run of the seed is in training data",
+    "mixed: seen+recovery": "in training data as both a standard and a recovery demonstration",
+    "unseen": "not in this policy's training data, with no recorded expert failure"
+  },
+  "status_counts": {
+    "act": {
+      "recovery": 50,
+      "expert_fail": 6
+    },
+    "diffusion": {
+      "recovery": 50,
+      "expert_fail": 6
+    }
+  }
+}

@@ -1,51 +1,73 @@
 # SO-101 Physical AI Manipulation (ACT & Diffusion Policy)
 
-End-to-end simulation data collection, trajectory optimization, and imitation learning pipeline for an **SO-101 6-DoF robotic arm** picking up a **red cube and placing it in a green box** amidst three distractor/obstacle cubes in MuJoCo (`lerobot/so101-tabletop-mujoco`).
+End-to-end simulation data collection, trajectory optimization, and imitation learning pipeline for an **SO-101 6-DoF robotic arm** picking up a **red cube and placing it in a green box** amidst three distractor cubes in MuJoCo (`lerobot/so101-tabletop-mujoco`).
 
-Both **Action Chunking with Transformers (ACT)** and **Diffusion Policy** are trained on optimizer-generated expert and recovery demonstrations and evaluated across 125-episode stratified rollouts.
+**Action Chunking with Transformers (ACT)** and **Diffusion Policy** are both trained on optimizer-generated expert and recovery demonstrations, then evaluated over 125 rollouts each.
 
 ## Evaluation Results
 
-Policies are evaluated with `scripts/runit.py` (`max_steps=700`, 30 FPS) across three seed splits derived from `expert_report.json`: **Trained** (seeds seen during collection), **Expert Fail** (seeds where the privileged optimizer failed), and **Unseen** (held-out random seeds).
+Success means the red cube ends up resting inside the box. Seeds are grouped by each policy's own training data:
 
-| Policy | Inference Config | Trained | Expert Fail | Unseen | Overall | Avg. Steps (Success) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **ACT** (`recovery_trained`) | Temporal Ensembling (`coeff=0.01`) | **20 / 20** (100.0%) | —* | **82 / 105** (78.1%) | **102 / 125** (81.6%) | 499 |
-| **Diffusion** (`diffusion_recovery_final`) | DDIM (`15 steps`) | **15 / 20** (75.0%) | **21 / 31** (67.7%) | **61 / 74** (82.4%) | **97 / 125** (77.6%) | 486 |
+- **Trained:** the seed has a demonstration in the training set.
+- **Expert Fail:** the privileged expert failed on the seed in at least one collection run, and it is not in the training set.
+- **Unseen:** any other seed that is not in the training set.
 
-*\*ACT was evaluated against `datasets/newD_200/expert_report.json` (which contained no failed expert seeds), allocating all 105 remaining episodes to unseen seeds. Diffusion was evaluated against `DRT506/dataset_ep200`, notably solving **67.7% (21/31)** of configurations where the privileged trajectory optimizer failed.*
+| Policy | Inference | Trained | Expert Fail | Unseen | Overall |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **ACT** | Temporal ensembling (`coeff=0.01`) | **20 / 20** (100.0%) | not tested | **82 / 105** (78.1%) | **102 / 125** (81.6%) |
+| **Diffusion Policy** | DDIM, 15 steps | **26 / 31** (83.9%) | **10 / 19** (52.6%) | **61 / 75** (81.3%) | **97 / 125** (77.6%) |
 
-> **Full Audit Logs:** Raw per-episode metrics are stored in [`results/act_results.json`](results/act_results.json) and [`results/diffusion_results.json`](results/diffusion_results.json).
+The two runs drew different seed mixes, so compare them on the **74 unseen seeds both policies ran**: ACT placed 57 (77.0%) and Diffusion Policy 61 (82.4%). A gap of 4 episodes is too small to rank them with confidence.
+
+Diffusion's 75 unseen seeds are those 74 plus 1 other seed outside its training set (not placed).
+
+### Audit trail
+
+- Per-episode metrics: [`results/act_results.json`](results/act_results.json) and [`results/diffusion_results.json`](results/diffusion_results.json) (`max_steps=700`, 30 FPS).
+- Per-seed training status: [`results/expert_reports/`](results/expert_reports/). [`recoveryD_250.json`](results/expert_reports/recoveryD_250.json) lists ACT's training seeds and [`recovery_final.json`](results/expert_reports/recovery_final.json) Diffusion Policy's.
+
+The `newD_200` expert report was merged from three collection runs over consecutive seeds and originally listed only successes. Its 37 failed seeds were recovered from the gaps in each run's seed range, matching each run's recorded attempt count, and are marked `inferred_from_seed_gap`.
+
+The `group` field in the evaluation logs records how `runit.py` drew each seed, using an expert report that differs from the training set (Diffusion Policy's came from `dataset_ep200`). The logs are left as recorded; the table applies the training status above, which moves 16 seeds from `expert_fail` to Trained, 4 from `trained` to Expert Fail, and 1 from `trained` to Unseen. ACT's seeds were drawn from the successes-only version of `newD_200`, so rerunning with the updated report draws a different set.
+
+## Rollout Previews
+
+Front camera (left) and wrist camera (right).
+
+**ACT, unseen seed 12428**
+
+https://github.com/user-attachments/assets/7d9c58a6-7276-4430-9c39-17a50238c93f
+
+**Diffusion Policy, trained seed 3014** (the overlay reads `expert_fail` from the evaluation draw, but this seed is in the training set)
+
+https://github.com/user-attachments/assets/df0448d2-bc3e-4c39-a199-cc722958825e
 
 ## Repository Structure
 
 - `scripts/solve_path.py`: Privileged MuJoCo expert controller (Cartesian search + CasADi/IPOPT spline optimizer), recovery demo generator (`--error-demo`), live preview, and dataset collector.
 - `scripts/teleop_collect.py`: Shared LeRobot dataset schema, observation/action mappers, and environment helpers imported by `solve_path.py` (retains legacy standalone keyboard teleop).
-- `scripts/runit.py`: Stratified policy evaluation script supporting both ACT (temporal ensembling) and Diffusion Policy (DDIM), side-by-side MP4 recording, and incremental `results.json` logging.
+- `scripts/runit.py`: Policy evaluation for ACT and Diffusion Policy, with side-by-side MP4 recording and incremental `results.json` logging.
+- `tests/`: Unit tests for the expert controller and data collection.
+- `results/`: Evaluation logs and per-seed expert reports behind the table above.
 
 ---
 
-## Environment and Dependencies
+## Installation
 
-Requires Python 3.12, a compatible LeRobot installation, NumPy, MuJoCo, CasADi (with IPOPT), PyTorch, OpenCV, and `pygame` (for optional live preview).
+Tested with Python 3.12 and LeRobot 0.6.1.
 
 ```bash
-conda activate lerobot
 git clone https://github.com/Maverick280306/Physical_AI_SO101_Manipulation.git
 cd Physical_AI_SO101_Manipulation
-
-# Install LeRobot and simulation/optimization dependencies
-python -m pip install -e /path/to/lerobot"[training,dataset]"
-python -m pip install "mujoco>=3,<4" "casadi>=3.7,<4" pygame opencv-python
+conda create -n so101 python=3.12 && conda activate so101
+python -m pip install -r requirements.txt
 ```
 
-The collector loads `lerobot/so101-tabletop-mujoco` via LeRobot's Hub loader (`trust_remote_code=True`). MuJoCo defaults to offscreen EGL rendering (`MUJOCO_GL=egl`); live preview uses `pygame` to display front-camera frames without replacing EGL.
+The scripts load `lerobot/so101-tabletop-mujoco` through LeRobot's Hub loader (`trust_remote_code=True`). MuJoCo defaults to offscreen EGL rendering (`MUJOCO_GL=egl`); live preview uses `pygame` to display front-camera frames without replacing EGL.
 
 ---
 
 ## Collect Demonstrations
-
-`scripts/solve_path.py` uses the CasADi/IPOPT `optimizer` controller by default.
 
 ```bash
 # Dry-run 1 episode without writing a dataset
@@ -54,11 +76,11 @@ python scripts/solve_path.py --no-record --episodes 1 --seed 1000
 # Dry-run with live front-camera preview
 python scripts/solve_path.py --no-record --episodes 1 --seed 1000 --preview
 
-# Record 20 standard demonstrations
-python scripts/solve_path.py --repo-id local/so101_expert --episodes 20 --seed 1050
+# Record 200 standard demonstrations
+python scripts/solve_path.py --repo-id local/so101_expert --episodes 200 --seed 1050
 
-# Record 50 recovery demonstrations starting from misaligned pre-grasp poses
-python scripts/solve_path.py --repo-id local/so101_recovery --episodes 50 --error-demo true
+# Record 20 recovery demonstrations
+python scripts/solve_path.py --repo-id local/so101_recovery --episodes 20 --seed 10000 --error-demo true
 ```
 
 *Note for Wayland desktops:* If SDL fails to initialize the preview window, force X11 software rendering:
@@ -68,11 +90,16 @@ SDL_VIDEODRIVER=x11 SDL_RENDER_DRIVER=software SDL_FRAMEBUFFER_ACCELERATION=0 \
 python scripts/solve_path.py --no-record --episodes 1 --preview
 ```
 
-**Collection Behavior:**
+**Demonstration types:**
+- **Standard:** the arm first moves to a slightly misaligned pre-grasp pose (randomized yaw and horizontal offset), then corrects, grasps, and places the cube. Corrections are therefore part of normal demonstrations.
+- **Recovery** (`--error-demo true`): recording starts from a badly misaligned pose (30–44° yaw error plus a horizontal offset) and ends once the lift is verified.
+
+The results above also use 50 recovery demonstrations with a milder error range (under 30° yaw), which the current command line does not expose.
+
+**Collection behavior:**
 - Output directories (default: `datasets/<dataset_name>/`, override via `--root`) **must not already exist**; the collector never overwrites or appends to existing datasets.
 - `--episodes` counts validated successes. Failed attempts increment the seed and are discarded (capped at `3 × --episodes` attempts by default, configurable via `--max-attempts`).
 - Press **Ctrl+C** (or **ESC** in preview) to stop cleanly; completed episodes are retained while the pending attempt is discarded.
-- Record smaller batches across disjoint seed ranges and merge them with LeRobot's dataset tools before training.
 
 ---
 
@@ -80,54 +107,90 @@ python scripts/solve_path.py --no-record --episodes 1 --preview
 
 The optimizer searches collision-free Cartesian guide paths, initializes them with bounded approximate IK, and solves a **CasADi/IPOPT** nonlinear program to fit a $C^2$-continuous cubic joint spline. Descent and initial lift enforce vertical Cartesian constraints, and kinodynamic retiming enforces joint velocity, acceleration, and jerk bounds. MuJoCo validates collisions along the path (approximating the carried cube as rigidly attached during planning, while execution relies strictly on physical finger contact).
 
-During reach, the gripper opens to a cube-sized aperture computed from jaw-tip geometry. Closure continues through a peak-speed handoff and transitions early to lift once bilateral jaw contact settles (`--full-grip-close` disables early handoff). Episodes are saved only after both vertical lift and final box placement are verified.
+During reach, the gripper opens to a cube-sized aperture computed from jaw-tip geometry. Closure continues through a peak-speed handoff and transitions early to lift once bilateral jaw contact settles (`--full-grip-close` disables early handoff). Standard episodes are saved only after both vertical lift and final box placement are verified.
 
 Each saved timestep (30 FPS) contains:
 - `observation.state`: 5 arm joint angles (degrees) + gripper opening (`0–100`).
 - `observation.images.front` & `.wrist`: `480 × 640` RGB frames (MP4).
 - `action`: absolute joint targets in the same units as `observation.state`.
-- Metadata (`meta/`), Parquet numeric streams, and `expert_report.json` logging controller settings, seeds, and failure stages.
+
+Each dataset also holds metadata (`meta/`), Parquet numeric streams, and `expert_report.json` logging controller settings, seeds, and failure stages.
 
 ---
 
 ## Train and Evaluate Policies
 
+### Training data
+
+| Dataset | Contents | Episodes | Used by |
+| :--- | :--- | :---: | :--- |
+| `newD_200` | Standard demonstrations | 200 | ACT, stage 1 |
+| `error_training` | Recovery, under 30° yaw error | 50 | ACT, stage 2 |
+| `error45deg` | Recovery, 30–44° yaw error | 20 | Via `recovery_final` |
+| `recoveryD_250` | `newD_200` + 2 × `error_training` | 300 | ACT, stage 3 |
+| `recovery_final` | `recoveryD_250` + 3 × `error45deg` | 360 | Diffusion Policy |
+
+Recovery demonstrations are repeated to give them more weight. Merge datasets by listing a source once per copy:
+
+```bash
+lerobot-edit-dataset \
+  --operation.type merge \
+  --operation.repo_ids "['local/so101_expert', 'local/so101_recovery', 'local/so101_recovery']" \
+  --operation.roots "['$PWD/datasets/so101_expert', '$PWD/datasets/so101_recovery', '$PWD/datasets/so101_recovery']" \
+  --new_repo_id local/so101_merged \
+  --new_root "$PWD/datasets/so101_merged"
+```
+
+The merged dataset has no `expert_report.json`; keep the source reports to know which seeds were used for training.
+
 ### Training
 
 ```bash
+# ACT
 lerobot-train \
-  --dataset.repo_id=local/so101_expert \
-  --dataset.root="$PWD/datasets/so101_expert" \
-  --policy.type=act --policy.device=cuda --policy.push_to_hub=false \
-  --output_dir="$PWD/outputs/act_pick_place" \
-  --steps=20000 --batch_size=8 --num_workers=0 --wandb.enable=false
+  --dataset.repo_id=local/so101_merged --dataset.root="$PWD/datasets/so101_merged" \
+  --policy.type=act --policy.chunk_size=75 --policy.n_action_steps=75 \
+  --policy.device=cuda --policy.push_to_hub=false \
+  --output_dir="$PWD/outputs/act" \
+  --steps=100000 --batch_size=8 --wandb.enable=false
+
+# Diffusion Policy
+lerobot-train \
+  --dataset.repo_id=local/so101_merged --dataset.root="$PWD/datasets/so101_merged" \
+  --policy.type=diffusion --policy.down_dims="[256,512,1024]" \
+  --policy.n_action_steps=48 --policy.use_amp=true \
+  --policy.device=cuda --policy.push_to_hub=false \
+  --output_dir="$PWD/outputs/diffusion" \
+  --steps=100000 --batch_size=8 --wandb.enable=false
 ```
 
-*(Swap `--policy.type=diffusion` to train Diffusion Policy.)*
+The reported checkpoints were trained as follows:
+- **ACT (140k steps):** 100k on `newD_200`, then fine-tuned for 20k on `error_training`, then 20k on `recoveryD_250`.
+- **Diffusion Policy (100k steps):** trained once on `recovery_final`.
 
 ### Evaluation
 
-`scripts/runit.py` evaluates local checkpoints or Hugging Face Hub models against the single-red-cube placement criterion (since the Hub environment's built-in metric requires all four cubes):
+`scripts/runit.py` evaluates a local checkpoint or a Hugging Face Hub model. It uses its own single-red-cube placement check, since the Hub environment's built-in metric requires all four cubes. Pass `--expert-report` to choose the report that seeds are drawn from.
 
 ```bash
-# Evaluate ACT with temporal ensembling
+# ACT (temporal ensembling)
 python scripts/runit.py \
-  --policy-path output/train/recovery_trained/checkpoints/last/pretrained_model \
-  --expert-report datasets/newD_200/expert_report.json \
+  --policy-path outputs/act/checkpoints/last/pretrained_model \
+  --expert-report datasets/so101_expert/expert_report.json \
   --num-seeds 125 --num-trained 20 --max-steps 700
 
-# Evaluate Diffusion Policy (automatically uses DDIM, 15 inference steps)
+# Diffusion Policy (DDIM, 15 inference steps, selected automatically)
 python scripts/runit.py \
-  --policy-path output/train/diffusion_recovery_final/checkpoints/last/pretrained_model \
-  --dataset-repo DRT506/dataset_ep200 \
+  --policy-path outputs/diffusion/checkpoints/last/pretrained_model \
+  --expert-report datasets/so101_expert/expert_report.json \
   --num-seeds 125 --num-trained 20 --max-steps 700
 ```
 
+Videos and `results.json` are written to `outputs/eval/<timestamp>/`.
+
 ---
 
-## Checks
-
-Run unit tests in the project environment:
+## Tests
 
 ```bash
 python -B -m unittest discover -s tests -v

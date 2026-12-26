@@ -1,0 +1,2292 @@
+{
+  "task": "Pick up the red cube and place it in the green box.",
+  "merged_from": {
+    "newD_200": 1,
+    "error_training": 2,
+    "error45deg": 3
+  },
+  "episodes": 360,
+  "status_legend": {
+    "seen": "in this policy's training data as a standard demonstration",
+    "recovery": "in this policy's training data as a recovery demonstration",
+    "expert_fail": "the expert failed on the seed in at least one run and it is not in training data",
+    "mixed: expert_fail+seen": "the expert failed in this report, but another run of the seed is in training data",
+    "mixed: seen+recovery": "in training data as both a standard and a recovery demonstration",
+    "unseen": "not in this policy's training data, with no recorded expert failure"
+  },
+  "status_counts": {
+    "seen": 200,
+    "expert_fail": 54,
+    "recovery": 70
+  },
+  "results": [
+    {
+      "seed": 1050,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1051,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 1052,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1053,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1054,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1055,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1056,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1057,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1058,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 1059,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1060,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1061,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 1062,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1063,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1064,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1065,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1066,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 1067,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1068,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1069,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1070,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1071,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1072,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 1073,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2000,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2001,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2002,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 2003,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2004,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2005,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2006,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2007,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2008,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 2009,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2010,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2011,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2012,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2013,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 2014,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 2015,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2016,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2017,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2018,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2019,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2020,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2021,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 2022,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2023,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2024,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2025,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2026,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2027,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2028,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2029,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2030,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2031,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2032,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2033,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 2034,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3000,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3001,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3002,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3003,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3004,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3005,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3006,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3007,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3008,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3009,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3010,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3011,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3012,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3013,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3014,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3015,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3016,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3017,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3018,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3019,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3020,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3021,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3022,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3023,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3024,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3025,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3026,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3027,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3028,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3029,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3030,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3031,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3032,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3033,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3034,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3035,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3036,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3037,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3038,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3039,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3040,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3041,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3042,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3043,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3044,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3045,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3046,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3047,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3048,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3049,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3050,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3051,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3052,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3053,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3054,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3055,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3056,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3057,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3058,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3059,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3060,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3061,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3062,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3063,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3064,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3065,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3066,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3067,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3068,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3069,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3070,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3071,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3072,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3073,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3074,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3075,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3076,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3077,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3078,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3079,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3080,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3081,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3082,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3083,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3084,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3085,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3086,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3087,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3088,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3089,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3090,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3091,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3092,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3093,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3094,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3095,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3096,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3097,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3098,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3099,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3100,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3101,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3102,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3103,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3104,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3105,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3106,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3107,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3108,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3109,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3110,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3111,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3112,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3113,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3114,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3115,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3116,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3117,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3118,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3119,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3120,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3121,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3122,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3123,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3124,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3125,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3126,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3127,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3128,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3129,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3130,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3131,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3132,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3133,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3134,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3135,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3136,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3137,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3138,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3139,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3140,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3141,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3142,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3143,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3144,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3145,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3146,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3147,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3148,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3149,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3150,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3151,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3152,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3153,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3154,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3155,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3156,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3157,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3158,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3159,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3160,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3161,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3162,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3163,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3164,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3165,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3166,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3167,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3168,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3169,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3170,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3171,
+      "success": false,
+      "source": "newD_200",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 3172,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3173,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3174,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3175,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3176,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 3177,
+      "success": true,
+      "source": "newD_200",
+      "episodes_in_dataset": 1,
+      "training_status": "seen"
+    },
+    {
+      "seed": 20000,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20001,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20002,
+      "success": false,
+      "source": "error_training",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 20003,
+      "success": false,
+      "source": "error_training",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 20004,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20005,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20006,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20007,
+      "success": false,
+      "source": "error_training",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 20008,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20009,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20010,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20011,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20012,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20013,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20014,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20015,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20016,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20017,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20018,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20019,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20020,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20021,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20022,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20023,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20024,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20025,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20026,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20027,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20028,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20029,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20030,
+      "success": false,
+      "source": "error_training",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 20031,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20032,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20033,
+      "success": false,
+      "source": "error_training",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 20034,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20035,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20036,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20037,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20038,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20039,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20040,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20041,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20042,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20043,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20044,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20045,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20046,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20047,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20048,
+      "success": false,
+      "source": "error_training",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 20049,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20050,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20051,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20052,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20053,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20054,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 20055,
+      "success": true,
+      "source": "error_training",
+      "episodes_in_dataset": 2,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10421,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10422,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10423,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10424,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10425,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10426,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10427,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10428,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10429,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10430,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10431,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10432,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10433,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10434,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10435,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10436,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10437,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10438,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10439,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10440,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10441,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10442,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10443,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10444,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10445,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10446,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10447,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    },
+    {
+      "seed": 10448,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10449,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10450,
+      "success": false,
+      "source": "error45deg",
+      "episodes_in_dataset": 0,
+      "training_status": "expert_fail"
+    },
+    {
+      "seed": 10451,
+      "success": true,
+      "source": "error45deg",
+      "episodes_in_dataset": 3,
+      "training_status": "recovery"
+    }
+  ]
+}
