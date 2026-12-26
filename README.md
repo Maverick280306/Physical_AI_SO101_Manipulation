@@ -17,23 +17,6 @@ Policies are evaluated with `scripts/runit.py` (`max_steps=700`, 30 FPS) across 
 
 > **Full Audit Logs:** Raw per-episode metrics are stored in [`results/act_results.json`](results/act_results.json) and [`results/diffusion_results.json`](results/diffusion_results.json).
 
-### Rollout Previews
-
-<!-- Replace the placeholders below by dragging and dropping 2–4 MP4 clips directly into the GitHub web editor -->
-| ACT — Unseen Seed (e.g., `unseen_seed12428.mp4`) | Diffusion — Expert-Fail Recovery (e.g., `expert_fail_seed3014.mp4`) |
-| :---: | :---: |
-| 
-
-https://github.com/user-attachments/assets/7d9c58a6-7276-4430-9c39-17a50238c93f
-
- | 
-
-https://github.com/user-attachments/assets/df0448d2-bc3e-4c39-a199-cc722958825e
-
- |
-
----
-
 ## Repository Structure
 
 - `scripts/solve_path.py`: Privileged MuJoCo expert controller (Cartesian search + CasADi/IPOPT spline optimizer), recovery demo generator (`--error-demo`), live preview, and dataset collector.
